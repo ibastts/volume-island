@@ -58,6 +58,8 @@ namespace VolumeIsland
             PositionWindow();
             SetupTrayIcon();
 
+            WindowsOsdHider.StartHook();
+
             _hideTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(1800) };
             _hideTimer.Tick += (s, args) =>
             {
@@ -82,6 +84,7 @@ namespace VolumeIsland
 
         private void OnWindowClosing(object sender, System.ComponentModel.CancelEventArgs e)
         {
+            WindowsOsdHider.StopHook();
             if (_hideTimer != null) _hideTimer.Stop();
             if (_osdSuppressTimer != null) _osdSuppressTimer.Stop();
             if (_audioMonitor != null) _audioMonitor.Dispose();
