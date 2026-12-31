@@ -1,39 +1,115 @@
-# VolumeIsland
+<p align="center">
+  <img src="VolumeIsland.png" alt="VolumeIsland" width="110">
+</p>
 
-Indicador de volume para Windows 10 e 11 em WPF (.NET Framework 4.8). A barra vertical aparece no canto superior esquerdo da área útil da tela principal.
+<h1 align="center">VolumeIsland</h1>
 
-## Como funciona
+Indicador de volume ultra-leve para **Windows 10/11** (C# `.NET Framework 4.8` / `WPF` + **Windows Core Audio**), no formato de uma pílula vertical flutuante no canto superior esquerdo da tela. Ele substitui o quadrado preto padrão do Windows por um medidor animado, em que o preenchimento é uma cena viva que muda conforme a cor da tela.
 
-O modo **Automático** vem ativo ao iniciar. A cada aparição, a barra escolhe um efeito com base nas cores da tela e o mantém até sumir. As animações acompanham o volume e desaceleram após o último ajuste.
+Projetado para ficar residente do boot ao desligamento, sem janela, sem roubar foco e sem pesar em jogos.
 
-| Cena predominante | Efeito |
+<p align="center">
+  <img src="docs/animacao.gif" alt="VolumeIsland — os sete elementos animados ao mudar o volume" width="820">
+</p>
+
+<p align="center">
+  <img src="docs/elementos.png" alt="VolumeIsland — Água, Vento, Fogo, Trovão, Terra, Luz e Dark" width="820">
+</p>
+
+---
+
+## Principais Recursos
+
+- **Sete elementos animados:** Água, Vento, Fogo, Trovão, Terra, Luz e Dark. Cada cena é desenhada em vetor (WPF `DrawingContext`), sem imagens nem vídeos embutidos, e acompanha o nível do volume em tempo real.
+- **Modo Automático pela cor da tela:** a cada aparição, uma amostra de `16 × 10` pixels do monitor principal escolhe o elemento (azul → Água, muito escuro → Dark, muito claro → Luz, vermelho/laranja → Fogo, e assim por diante). A amostra é lida na hora, não é gravada em disco nem transmitida.
+- **Animação com inércia:** o preenchimento sobe com `ease-out` em `0,24 s`, a energia das ondas, chamas e relâmpagos decai em `1,85 s` e tudo para sozinho, sem manter loop em segundo plano.
+- **Dark com eclipse:** céu quase preto, eclipse assimétrico dourado, nuvens de tempestade e feixes de luz descendo sobre uma torre.
+- **Zero latência:** o volume vem do callback `IAudioEndpointVolumeCallback` do Windows Core Audio, sem polling, e troca de dispositivo de saída é acompanhada em tempo real.
+- **Discreto por design:** janela transparente com *click-through* (`WS_EX_TRANSPARENT`) e sem foco (`WS_EX_NOACTIVATE`). Sobe para o topo (`HWND_TOPMOST`) a cada aparição, então aparece por cima de jogos em janela sem bordas.
+- **Oculta o indicador padrão do Windows 10:** interceptado no instante em que abre, via `SetWinEventHook`, inclusive a versão larga com controles de mídia.
+- **Ícone na bandeja e menu completo:** clique no ícone, pressione `Ctrl + Alt + F12` ou abra o executável de novo para acessar o menu (fixar um elemento, testar animação, mudar posição, iniciar com o Windows, sair).
+- **Instância única:** abrir o executável com o app já rodando só exibe o menu.
+
+<p align="center">
+  <img src="docs/dark.png" alt="VolumeIsland — elemento Dark em três volumes" width="460">
+</p>
+
+---
+
+## Elementos
+
+| Cena predominante na tela | Efeito |
 | --- | --- |
-| Azul ou ciano | Água com onda quebrando, espuma, bolhas e peixes |
-| Preta ou muito escura | Dark com eclipse, anéis em órbita e névoa violeta |
-| Branca ou muito clara | Luz com sol radiante e nuvens em movimento |
-| Marrom, ocre ou verde-musgo | Terra com broto, raízes iluminadas e cristais de âmbar |
-| Verde-menta ou cinza médio | Vento com redemoinho e folhas em espiral |
-| Vermelho ou laranja intenso | Fogo com labaredas em camadas, fagulhas e carvão incandescente |
-| Roxo ou violeta | Trovão com nuvens de tempestade, chuva e relâmpagos ramificados |
+| Azul ou ciano | **Água:** onda quebrando, espuma, bolhas e cardume de peixes |
+| Preta ou muito escura | **Dark:** eclipse dourado, nuvens de tempestade, feixes de luz e torre |
+| Branca ou muito clara | **Luz:** sol radiante e nuvens em movimento |
+| Marrom, ocre ou verde-musgo | **Terra:** broto, raízes iluminadas e cristais de âmbar |
+| Verde-menta ou cinza médio | **Vento:** redemoinho e folhas em espiral |
+| Vermelho ou laranja intenso | **Fogo:** labaredas em camadas, fagulhas e carvão incandescente |
+| Roxo ou violeta | **Trovão:** nuvens de tempestade, chuva e relâmpagos ramificados |
 
-- O app analisa uma amostra de 16 × 10 cores na área central do monitor principal. Não armazena imagens em disco nem transmite dados. Se um jogo bloquear a leitura da tela, o efeito pode ficar em água. Escolha um efeito fixo para dispensar essa leitura.
-- Em 100, a barra fica cheia. No mudo, ela esvazia e o alto-falante exibe um X.
-- O indicador desaparece após 1,8 segundo de inatividade. As animações param quando a barra some.
-- O app acompanha o volume pelo Windows Core Audio, deixa os cliques passarem e oculta o indicador padrão do Windows 10.
+Em `100` a barra fica cheia. No mudo, ela esvazia e o alto-falante exibe um `X`. O indicador some após `1,8 s` sem ajustes.
 
-O ícone inicia oculto. Pressione **Ctrl + Alt + F12** ou abra o executável novamente para acessar o menu. Você pode fixar um efeito, testar a animação, mudar a posição, exibir o ícone da bandeja, configurar a inicialização com o Windows ou sair. Ao reiniciar, o app volta ao modo Automático no canto superior esquerdo e oculta o ícone.
+---
 
-## Compilar e executar
+## Desempenho Medido (Windows 10)
 
-No PowerShell, na pasta do projeto, feche a instância em execução antes de recompilar o mesmo executável.
+Medido em um Intel Core i5-7400 (4 núcleos lógicos), Windows 10 Home 19045, com o executável `Release` compilado neste repositório.
+
+| Estado | RAM (Working Set) | RAM privada | CPU |
+|---|---:|---:|---:|
+| Residente em segundo plano (sem ajustar o volume) | `~64 MB` | `~66 MB` | `0,00%` |
+| Animando (`--preview`, os 7 elementos em sequência contínua) | `~67 MB` (pico `68 MB`) | `~76 MB` | `~5,2%` (pico `7,8%`) |
+
+| Métrica | Valor |
+|---|---:|
+| Executável (`VolumeIsland.exe`) | `175 KB` |
+| Tempo de abertura até ficar ocioso | `~295 ms` |
+| Threads / handles em repouso | `16` / `536` |
+| Código-fonte (C# + XAML) | `~1.900 linhas` em `9` arquivos |
+
+A CPU de `~5%` do modo `--preview` é o pior caso: a animação roda sem parar. No uso real ela dura `1,85 s` depois de cada ajuste de volume e volta a `0%`.
+
+Para reproduzir a medição, deixe o app aberto e consulte `Get-Process VolumeIsland` no PowerShell.
+
+---
+
+## Estrutura do Projeto
+
+- `App.xaml.cs` — instância única, atalho para reabrir o menu e modo `--preview`
+- `MainWindow.xaml` / `MainWindow.xaml.cs` — pílula, animações de entrada e saída, posição, ícone de bandeja, menu e inicialização com o Windows
+- `AudioMonitor.cs` — Windows Core Audio (`IAudioEndpointVolume`) por COM, com troca automática de dispositivo padrão
+- `WaterGauge.cs` — medidor: easing do preenchimento, fase da animação e desaceleração dos efeitos
+- `ElementEffects.cs` — as sete cenas vetoriais (Água, Vento, Fogo, Trovão, Terra, Luz e Dark)
+- `ScreenTheme.cs` — amostra de `16 × 10` pixels da tela e escolha automática do elemento
+- `WindowsOsdHider.cs` — oculta o indicador de volume padrão do Windows 10 com `SetWinEventHook`
+- `VolumeIsland.ico` / `VolumeIsland.png` — ícone do aplicativo e da bandeja (multi-resolução, `16` a `256 px`)
+- `docs/` — imagens e animação usadas neste README
+- `build.ps1` — compila o projeto com o MSBuild do .NET Framework
+
+---
+
+## Como Compilar
+
+Requisitos: Windows 10/11. O `.NET Framework 4.x` já vem no sistema, então não é preciso instalar SDK nem Visual Studio.
 
 ```powershell
-C:\Windows\Microsoft.NET\Framework64\v4.0.30319\MSBuild.exe VolumeIsland.csproj /p:Configuration=Release
+.\build.ps1
 .\bin\Release\VolumeIsland.exe
 ```
 
-Para ver uma demonstração de cerca de 14 segundos sem alterar o volume real nem ativar o monitoramento de áudio, execute o comando abaixo. A demonstração também funciona com o app já aberto.
+O `build.ps1` encerra a instância em execução antes de compilar, porque o executável fica bloqueado enquanto o app roda.
+
+Para ver uma demonstração de cerca de 14 segundos, sem mexer no volume real nem ativar o monitoramento de áudio (funciona também com o app já aberto):
 
 ```powershell
 .\bin\Release\VolumeIsland.exe --preview
 ```
+
+## Uso
+
+- **Menu:** clique no ícone da bandeja, `Ctrl + Alt + F12` ou abra o executável novamente.
+- **Fixar um elemento:** escolha Água, Vento, Fogo, Trovão, Terra, Luz ou Dark no menu. Em Automático, a escolha vem das cores da tela.
+- **Posição:** superior esquerda (padrão), abaixo do Square, topo central ou parte inferior.
+- **Iniciar com o Windows:** marque a opção no menu. Fica registrada em `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`.
+- **Jogos:** em tela cheia exclusiva o Windows bloqueia qualquer overlay. Use o modo janela sem bordas para o indicador aparecer por cima. Se o jogo bloquear a leitura da tela, o modo Automático cai em Água, e vale fixar um elemento.

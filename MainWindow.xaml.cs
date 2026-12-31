@@ -398,11 +398,15 @@ namespace VolumeIsland
 
         private static System.Drawing.Icon LoadTrayIcon()
         {
+            // Load the embedded multi-size .ico at the exact tray size so it stays sharp at any DPI.
             try
             {
-                string exePath = System.Reflection.Assembly.GetExecutingAssembly().Location;
-                var appIcon = System.Drawing.Icon.ExtractAssociatedIcon(exePath);
-                if (appIcon != null) return appIcon;
+                var info = System.Windows.Application.GetResourceStream(new Uri("pack://application:,,,/VolumeIsland.ico"));
+                if (info != null)
+                {
+                    using (var stream = info.Stream)
+                        return new System.Drawing.Icon(stream, SystemInformation.SmallIconSize);
+                }
             }
             catch { }
             return CreateMinimalWhiteIcon();
