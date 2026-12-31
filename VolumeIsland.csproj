@@ -48,6 +48,9 @@
       <DependentUpon>App.xaml</DependentUpon>
       <SubType>Code</SubType>
     </Compile>
+    <Compile Include="WaterGauge.cs" />
+    <Compile Include="ElementEffects.cs" />
+    <Compile Include="ScreenTheme.cs" />
     <Compile Include="AudioMonitor.cs" />
     <Compile Include="WindowsOsdHider.cs" />
     <Compile Include="MainWindow.xaml.cs">

@@ -8,7 +8,6 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using Microsoft.Win32;
-using MediaColor = System.Windows.Media.Color;
 
 namespace VolumeIsland
 {
@@ -26,11 +25,21 @@ namespace VolumeIsland
         private DispatcherTimer _hideTimer;
         private DispatcherTimer _osdSuppressTimer;
         private NotifyIcon _trayIcon;
+        private Element _mode = Element.Auto;
+        private int _sampleVersion;
+        private const int MenuHotkey = 1;
+        private HwndSource _source;
+
+        [DllImport("user32.dll")]
+        private static extern bool RegisterHotKey(IntPtr hwnd, int id, uint modifiers, uint key);
+
+        [DllImport("user32.dll")]
+        private static extern bool UnregisterHotKey(IntPtr hwnd, int id);
         private bool _isVisible;
         private bool _initialized;
         private int _lastVolume = -1;
         private bool _lastMuted;
-        private string _positionMode = "BelowSquare"; // BelowSquare | Top | Bottom
+        private string _positionMode = "TopLeft";
 
         [DllImport("user32.dll")]
         private static extern int GetWindowLong(IntPtr hwnd, int index);
@@ -38,10 +47,13 @@ namespace VolumeIsland
         [DllImport("user32.dll")]
         private static extern int SetWindowLong(IntPtr hwnd, int index, int newStyle);
 
-        public MainWindow()
+        public MainWindow(bool preview = false)
         {
             InitializeComponent();
-            Loaded += OnWindowLoaded;
+            if (preview)
+                Loaded += OnPreviewLoaded;
+            else
+                Loaded += OnWindowLoaded;
             Closing += OnWindowClosing;
         }
 
@@ -53,10 +65,33 @@ namespace VolumeIsland
             SetWindowLong(hwnd, GWL_EXSTYLE, exStyle | WS_EX_TRANSPARENT | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE);
         }
 
+        private async void OnPreviewLoaded(object sender, RoutedEventArgs e)
+        {
+            // No audio callbacks, shell hooks or tray icon in the standalone demo.
+            PositionWindow();
+            AnimateShow();
+            foreach (Element element in new[] { Element.Water, Element.Wind, Element.Fire, Element.Lightning,
+                                                Element.Earth, Element.Light, Element.Dark })
+            foreach (int level in new[] { 72, 43 })
+            {
+                Gauge.Theme = element;
+                ApplyVolumeVisuals(level, level == 0, true);
+                AnimatePulse();
+                await System.Threading.Tasks.Task.Delay(950);
+            }
+            AnimateHide();
+            await System.Threading.Tasks.Task.Delay(260);
+            System.Windows.Application.Current.Shutdown();
+        }
+
         private void OnWindowLoaded(object sender, RoutedEventArgs e)
         {
             PositionWindow();
             SetupTrayIcon();
+            _source = HwndSource.FromHwnd(new WindowInteropHelper(this).Handle);
+            _source.AddHook(MenuMessage);
+            // Ctrl+Alt+F10 with MOD_NOREPEAT. Relaunching the app also opens this menu.
+            RegisterHotKey(_source.Handle, MenuHotkey, 0x4003, (uint)Keys.F10);
 
             WindowsOsdHider.StartHook();
 
@@ -84,6 +119,13 @@ namespace VolumeIsland
 
         private void OnWindowClosing(object sender, System.ComponentModel.CancelEventArgs e)
         {
+            _initialized = false;
+            _sampleVersion++;
+            if (_source != null)
+            {
+                UnregisterHotKey(_source.Handle, MenuHotkey);
+                _source.RemoveHook(MenuMessage);
+            }
             WindowsOsdHider.StopHook();
             if (_hideTimer != null) _hideTimer.Stop();
             if (_osdSuppressTimer != null) _osdSuppressTimer.Stop();
@@ -91,26 +133,25 @@ namespace VolumeIsland
             if (_trayIcon != null)
             {
                 _trayIcon.Visible = false;
+                _trayIcon.ContextMenuStrip.Dispose();
                 _trayIcon.Dispose();
             }
         }
 
         private void PositionWindow()
         {
-            double screenWidth = SystemParameters.PrimaryScreenWidth;
-            double screenHeight = SystemParameters.PrimaryScreenHeight;
-            Left = (screenWidth - Width) / 2.0;
-
+            Rect area = SystemParameters.WorkArea;
+            Left = _positionMode == "TopLeft" ? area.Left + 5 : area.Left + (area.Width - Width) / 2;
             switch (_positionMode)
             {
-                case "Top":
-                    Top = 8;
-                    break;
                 case "Bottom":
-                    Top = screenHeight - Height - 58;
+                    Top = area.Bottom - Height - 5;
                     break;
-                default: // BelowSquare
-                    Top = 58;
+                case "BelowSquare":
+                    Top = area.Top + 58;
+                    break;
+                default:
+                    Top = area.Top + 5;
                     break;
             }
         }
@@ -124,6 +165,7 @@ namespace VolumeIsland
 
             Dispatcher.BeginInvoke(new Action(() =>
             {
+                if (!_initialized) return;
                 WindowsOsdHider.HideDefaultVolumeOsd();
                 _osdSuppressTimer.Start();
 
@@ -134,6 +176,7 @@ namespace VolumeIsland
                 if (!_isVisible)
                 {
                     PositionWindow();
+                    SelectTheme();
                     AnimateShow();
                 }
                 else if (changed)
@@ -150,44 +193,13 @@ namespace VolumeIsland
 
         private void ApplyVolumeVisuals(int percent, bool muted, bool animateBar)
         {
-            VolumeText.Text = muted ? "0" : percent.ToString();
-
-            // Update speaker icon state
-            if (muted || percent == 0)
-            {
-                Wave1.Visibility = Visibility.Collapsed;
-                Wave2.Visibility = Visibility.Collapsed;
-                MuteCross.Visibility = muted ? Visibility.Visible : Visibility.Collapsed;
-                SpeakerBase.Fill = new SolidColorBrush(MediaColor.FromArgb(0xB3, 0xFF, 0xFF, 0xFF));
-                VolumeText.Foreground = new SolidColorBrush(MediaColor.FromArgb(0xB3, 0xFF, 0xFF, 0xFF));
-                ProgressFill.Background = new SolidColorBrush(MediaColor.FromArgb(0x70, 0xFF, 0xFF, 0xFF));
-            }
-            else
-            {
-                MuteCross.Visibility = Visibility.Collapsed;
-                Wave1.Visibility = Visibility.Visible;
-                Wave2.Visibility = percent >= 50 ? Visibility.Visible : Visibility.Collapsed;
-                SpeakerBase.Fill = System.Windows.Media.Brushes.White;
-                VolumeText.Foreground = System.Windows.Media.Brushes.White;
-                ProgressFill.Background = System.Windows.Media.Brushes.White;
-            }
-
-            double trackWidth = ProgressTrack.ActualWidth > 0 ? ProgressTrack.ActualWidth : 130.0;
-            double targetWidth = muted ? 0.0 : trackWidth * Math.Max(0, Math.Min(100, percent)) / 100.0;
-
-            if (animateBar)
-            {
-                var widthAnim = new DoubleAnimation(targetWidth, TimeSpan.FromMilliseconds(140))
-                {
-                    EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
-                };
-                ProgressFill.BeginAnimation(WidthProperty, widthAnim);
-            }
-            else
-            {
-                ProgressFill.BeginAnimation(WidthProperty, null);
-                ProgressFill.Width = targetWidth;
-            }
+            int level = muted ? 0 : Math.Max(0, Math.Min(100, percent));
+            VolumeText.Text = level.ToString();
+            VolumeText.Opacity = SpeakerBase.Opacity = level > 0 ? 1 : 0.7;
+            Wave1.Visibility = level > 0 ? Visibility.Visible : Visibility.Collapsed;
+            Wave2.Visibility = level >= 50 ? Visibility.Visible : Visibility.Collapsed;
+            MuteCross.Visibility = muted ? Visibility.Visible : Visibility.Collapsed;
+            Gauge.SetLevel(level / 100.0, animateBar);
         }
 
         private void AnimateShow()
@@ -198,10 +210,9 @@ namespace VolumeIsland
             var cubicOut = new CubicEase { EasingMode = EasingMode.EaseOut };
 
             IslandPill.BeginAnimation(OpacityProperty, new DoubleAnimation(1.0, TimeSpan.FromMilliseconds(200)) { EasingFunction = cubicOut });
-            IslandPill.BeginAnimation(WidthProperty, new DoubleAnimation(120, 240, TimeSpan.FromMilliseconds(320)) { EasingFunction = springEase });
-            PillScale.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(0.74, 1.0, TimeSpan.FromMilliseconds(320)) { EasingFunction = springEase });
-            PillScale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(0.74, 1.0, TimeSpan.FromMilliseconds(320)) { EasingFunction = springEase });
-            PillTranslate.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(-14, 0, TimeSpan.FromMilliseconds(300)) { EasingFunction = springEase });
+            PillScale.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(1.0, TimeSpan.FromMilliseconds(320)) { EasingFunction = springEase });
+            PillScale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(1.0, TimeSpan.FromMilliseconds(320)) { EasingFunction = springEase });
+            PillTranslate.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0, TimeSpan.FromMilliseconds(300)) { EasingFunction = springEase });
         }
 
         private void AnimatePulse()
@@ -224,51 +235,106 @@ namespace VolumeIsland
         private void AnimateHide()
         {
             _isVisible = false;
-            _osdSuppressTimer.Stop();
+            if (_osdSuppressTimer != null) _osdSuppressTimer.Stop();
 
             var cubicIn = new CubicEase { EasingMode = EasingMode.EaseIn };
 
             IslandPill.BeginAnimation(OpacityProperty, new DoubleAnimation(0.0, TimeSpan.FromMilliseconds(220)) { EasingFunction = cubicIn });
-            IslandPill.BeginAnimation(WidthProperty, new DoubleAnimation(140, TimeSpan.FromMilliseconds(230)) { EasingFunction = cubicIn });
-            PillScale.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(0.76, TimeSpan.FromMilliseconds(230)) { EasingFunction = cubicIn });
-            PillScale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(0.76, TimeSpan.FromMilliseconds(230)) { EasingFunction = cubicIn });
+            PillScale.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(0.9, TimeSpan.FromMilliseconds(230)) { EasingFunction = cubicIn });
+            PillScale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(0.9, TimeSpan.FromMilliseconds(230)) { EasingFunction = cubicIn });
             PillTranslate.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(-10, TimeSpan.FromMilliseconds(220)) { EasingFunction = cubicIn });
+        }
+
+        private void ShowCurrentVolume()
+        {
+            float level;
+            bool muted;
+            _audioMonitor.GetCurrentVolume(out level, out muted);
+            PositionWindow();
+            SelectTheme();
+            AnimateShow();
+            ApplyVolumeVisuals((int)Math.Round(level * 100f), muted, true);
+            _hideTimer.Stop();
+            _hideTimer.Start();
+        }
+
+        private async void SelectTheme()
+        {
+            int version = ++_sampleVersion;
+            if (_mode != Element.Auto)
+            {
+                Gauge.Theme = _mode;
+                return;
+            }
+
+            // Never block the audio callback or the UI waiting for the display driver.
+            Element selected;
+            try { selected = await System.Threading.Tasks.Task.Run(() => ScreenTheme.Sample()); }
+            catch (Exception) { selected = Element.Water; }
+            if (version == _sampleVersion && _initialized) Gauge.Theme = selected;
+        }
+
+        private IntPtr MenuMessage(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+        {
+            if (msg == 0x0312 && wParam.ToInt32() == MenuHotkey)
+            {
+                ShowMenu();
+                handled = true;
+            }
+            return IntPtr.Zero;
+        }
+
+        internal void ShowMenu()
+        {
+            if (!_initialized) return;
+            var menu = _trayIcon.ContextMenuStrip;
+            if (menu.Visible) menu.Close();
+            else menu.Show(System.Windows.Forms.Cursor.Position);
+        }
+
+        private ToolStripMenuItem ThemeItem(string label, Element mode)
+        {
+            var item = new ToolStripMenuItem(label) { Checked = mode == _mode, Tag = mode };
+            item.Click += (s, e) =>
+            {
+                _mode = mode;
+                foreach (ToolStripItem entry in _trayIcon.ContextMenuStrip.Items)
+                {
+                    var option = entry as ToolStripMenuItem;
+                    if (option != null && option.Tag is Element)
+                        option.Checked = (Element)option.Tag == mode;
+                }
+                ShowCurrentVolume();
+            };
+            return item;
         }
 
         private void SetupTrayIcon()
         {
             var menu = new ContextMenuStrip();
 
-            var posBelowSquare = new ToolStripMenuItem("Posição: Abaixo do Square") { Checked = true };
-            var posTop = new ToolStripMenuItem("Posição: Topo da tela");
+            var posTopLeft = new ToolStripMenuItem("Posição: Superior esquerda") { Checked = true };
+            var posBelowSquare = new ToolStripMenuItem("Posição: Abaixo do Square");
+            var posTop = new ToolStripMenuItem("Posição: Topo central");
             var posBottom = new ToolStripMenuItem("Posição: Parte inferior");
 
             Action<string> setPosition = mode =>
             {
                 _positionMode = mode;
+                posTopLeft.Checked = mode == "TopLeft";
                 posBelowSquare.Checked = mode == "BelowSquare";
                 posTop.Checked = mode == "Top";
                 posBottom.Checked = mode == "Bottom";
-                PositionWindow();
+                ShowCurrentVolume();
             };
 
+            posTopLeft.Click += (s, e) => setPosition("TopLeft");
             posBelowSquare.Click += (s, e) => setPosition("BelowSquare");
             posTop.Click += (s, e) => setPosition("Top");
             posBottom.Click += (s, e) => setPosition("Bottom");
 
             var testShow = new ToolStripMenuItem("Testar animação");
-            testShow.Click += (s, e) =>
-            {
-                float level;
-                bool muted;
-                _audioMonitor.GetCurrentVolume(out level, out muted);
-                int percent = (int)Math.Round(level * 100f);
-                PositionWindow();
-                AnimateShow();
-                ApplyVolumeVisuals(percent, muted, animateBar: true);
-                _hideTimer.Stop();
-                _hideTimer.Start();
-            };
+            testShow.Click += (s, e) => ShowCurrentVolume();
 
             var startupItem = new ToolStripMenuItem("Iniciar com o Windows") { Checked = IsStartupEnabled() };
             startupItem.Click += (s, e) =>
@@ -278,20 +344,30 @@ namespace VolumeIsland
                 startupItem.Checked = enable;
             };
 
-            var hideTrayItem = new ToolStripMenuItem("Ocultar ícone da bandeja");
-            hideTrayItem.Click += (s, e) => _trayIcon.Visible = false;
+            var showTrayItem = new ToolStripMenuItem("Mostrar ícone na bandeja") { CheckOnClick = true };
+            showTrayItem.Click += (s, e) => _trayIcon.Visible = showTrayItem.Checked;
 
             var exitItem = new ToolStripMenuItem("Sair");
             exitItem.Click += (s, e) => System.Windows.Application.Current.Shutdown();
 
+            menu.Items.Add(ThemeItem("Automático pela cor da tela", Element.Auto));
+            menu.Items.Add(ThemeItem("Água", Element.Water));
+            menu.Items.Add(ThemeItem("Vento", Element.Wind));
+            menu.Items.Add(ThemeItem("Fogo", Element.Fire));
+            menu.Items.Add(ThemeItem("Raio", Element.Lightning));
+            menu.Items.Add(ThemeItem("Terra", Element.Earth));
+            menu.Items.Add(ThemeItem("Luz", Element.Light));
+            menu.Items.Add(ThemeItem("Dark", Element.Dark));
+            menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add(testShow);
             menu.Items.Add(new ToolStripSeparator());
+            menu.Items.Add(posTopLeft);
             menu.Items.Add(posBelowSquare);
             menu.Items.Add(posTop);
             menu.Items.Add(posBottom);
             menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add(startupItem);
-            menu.Items.Add(hideTrayItem);
+            menu.Items.Add(showTrayItem);
             menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add(exitItem);
 
@@ -300,7 +376,7 @@ namespace VolumeIsland
                 Icon = CreateMinimalWhiteIcon(),
                 Text = "VolumeIsland",
                 ContextMenuStrip = menu,
-                Visible = true
+                Visible = false
             };
         }
 

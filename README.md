@@ -1,15 +1,39 @@
 # VolumeIsland
 
-OSD de volume leve para Windows 10/11 no estilo *Dynamic Island*, usando branco e tons escuros nativos do Windows com animações fluidas em WPF.
+Indicador de volume para Windows 10 e 11 em WPF (.NET Framework 4.8). A barra vertical aparece no canto superior esquerdo da área útil da tela principal.
 
-## Recursos
-- **Animações fluidas (60 fps):** expansão elástica (`BackEase`), pulso no ícone e transição suave da barra de volume.
-- **Visual nativo:** pílula escura translúcida com barra e ícones em branco.
-- **Zero latência:** monitoramento direto via Windows Core Audio COM (`IAudioEndpointVolumeCallback`).
-- **Discreto:** *click-through*, nunca rouba foco (`WS_EX_NOACTIVATE`) e oculta o OSD padrão do Windows 10.
-- **Leve:** ~63 MB de RAM, executável único compilado via MSBuild (.NET Framework 4.8).
+## Como funciona
 
-## Como compilar
+O modo **Automático** vem ativo ao iniciar. A cada aparição, a barra escolhe um efeito com base nas cores da tela e o mantém até sumir. As animações acompanham o volume e desaceleram após o último ajuste.
+
+| Cena predominante | Efeito |
+| --- | --- |
+| Azul ou ciano | Água com ondas sobrepostas |
+| Preta ou muito escura | Dark com lua crescente, névoa e estrelas |
+| Branca ou muito clara | Luz com reflexos dourados e faíscas |
+| Marrom, ocre ou verde-musgo | Terra com camadas de rocha e poeira |
+| Verde-menta ou cinza médio | Vento com rajadas curvas |
+| Vermelho ou laranja intenso | Fogo com chamas e brasas |
+| Roxo ou violeta | Raio com descargas ramificadas |
+
+- O app analisa uma amostra de 16 × 10 cores na área central do monitor principal. Não armazena imagens em disco nem transmite dados. Se um jogo bloquear a leitura da tela, o efeito pode ficar em água. Escolha um efeito fixo para dispensar essa leitura.
+- Em 100, a barra fica cheia. No mudo, ela esvazia e o alto-falante exibe um X.
+- O indicador desaparece após 1,8 segundo de inatividade. As animações param quando a barra some.
+- O app acompanha o volume pelo Windows Core Audio, deixa os cliques passarem e oculta o indicador padrão do Windows 10.
+
+O ícone inicia oculto. Pressione **Ctrl + Alt + F10** ou abra o executável novamente para acessar o menu. Você pode fixar um efeito, testar a animação, mudar a posição, exibir o ícone da bandeja, configurar a inicialização com o Windows ou sair. Ao reiniciar, o app volta ao modo Automático no canto superior esquerdo e oculta o ícone.
+
+## Compilar e executar
+
+No PowerShell, na pasta do projeto, feche a instância em execução antes de recompilar o mesmo executável.
+
 ```powershell
-C:\Windows\Microsoft.NET\Framework64\v4.0.30319\msbuild.exe VolumeIsland.csproj /p:Configuration=Release
+C:\Windows\Microsoft.NET\Framework64\v4.0.30319\MSBuild.exe VolumeIsland.csproj /p:Configuration=Release
+.\bin\Release\VolumeIsland.exe
+```
+
+Para ver uma demonstração de cerca de 14 segundos sem alterar o volume real nem ativar o monitoramento de áudio, execute o comando abaixo. A demonstração também funciona com o app já aberto.
+
+```powershell
+.\bin\Release\VolumeIsland.exe --preview
 ```
