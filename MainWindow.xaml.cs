@@ -110,7 +110,7 @@ namespace VolumeIsland
                     Top = screenHeight - Height - 58;
                     break;
                 default: // BelowSquare
-                    Top = 54;
+                    Top = 58;
                     break;
             }
         }
@@ -172,7 +172,7 @@ namespace VolumeIsland
                 ProgressFill.Background = System.Windows.Media.Brushes.White;
             }
 
-            double trackWidth = ProgressTrack.ActualWidth > 0 ? ProgressTrack.ActualWidth : 154.0;
+            double trackWidth = ProgressTrack.ActualWidth > 0 ? ProgressTrack.ActualWidth : 130.0;
             double targetWidth = muted ? 0.0 : trackWidth * Math.Max(0, Math.Min(100, percent)) / 100.0;
 
             if (animateBar)
@@ -198,7 +198,7 @@ namespace VolumeIsland
             var cubicOut = new CubicEase { EasingMode = EasingMode.EaseOut };
 
             IslandPill.BeginAnimation(OpacityProperty, new DoubleAnimation(1.0, TimeSpan.FromMilliseconds(200)) { EasingFunction = cubicOut });
-            IslandPill.BeginAnimation(WidthProperty, new DoubleAnimation(130, 264, TimeSpan.FromMilliseconds(320)) { EasingFunction = springEase });
+            IslandPill.BeginAnimation(WidthProperty, new DoubleAnimation(120, 240, TimeSpan.FromMilliseconds(320)) { EasingFunction = springEase });
             PillScale.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(0.74, 1.0, TimeSpan.FromMilliseconds(320)) { EasingFunction = springEase });
             PillScale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(0.74, 1.0, TimeSpan.FromMilliseconds(320)) { EasingFunction = springEase });
             PillTranslate.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(-14, 0, TimeSpan.FromMilliseconds(300)) { EasingFunction = springEase });
