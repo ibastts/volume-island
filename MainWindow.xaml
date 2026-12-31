@@ -3,16 +3,88 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:VolumeIsland"
         Title="VolumeIsland"
-        Width="96" Height="254"
+        Width="346" Height="254"
         WindowStyle="None" AllowsTransparency="True"
         Background="Transparent" Topmost="True"
         ShowInTaskbar="False" ShowActivated="False"
-        ResizeMode="NoResize" IsHitTestVisible="False" Focusable="False">
+        ResizeMode="NoResize" Focusable="False">
+    <Window.Resources>
+        <Style x:Key="MediaBtnStyle" TargetType="Button">
+            <Setter Property="Width" Value="30" />
+            <Setter Property="Height" Value="30" />
+            <Setter Property="Background" Value="#14FFFFFF" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" CornerRadius="15" Background="{TemplateBinding Background}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#30FFFFFF" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#48FFFFFF" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="CleanSliderStyle" TargetType="Slider">
+            <Setter Property="Minimum" Value="0" />
+            <Setter Property="Maximum" Value="100" />
+            <Setter Property="Height" Value="18" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="IsMoveToPointEnabled" Value="True" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Slider">
+                        <Grid VerticalAlignment="Center" Background="Transparent">
+                            <Border Height="4" CornerRadius="2" Background="#26FFFFFF" VerticalAlignment="Center" />
+                            <Track x:Name="PART_Track">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Command="Slider.DecreaseLarge" Focusable="False">
+                                        <RepeatButton.Template>
+                                            <ControlTemplate TargetType="RepeatButton">
+                                                <Border Height="4" CornerRadius="2" Background="#FFFFFFFF" VerticalAlignment="Center" />
+                                            </ControlTemplate>
+                                        </RepeatButton.Template>
+                                    </RepeatButton>
+                                </Track.DecreaseRepeatButton>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Command="Slider.IncreaseLarge" Focusable="False" Opacity="0" />
+                                </Track.IncreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb Focusable="False" Cursor="Hand">
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Ellipse Width="10" Height="10" Fill="#FFFFFFFF" />
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
     <Grid>
         <Border x:Name="IslandPill"
                 Width="58" Height="216" CornerRadius="29"
+                HorizontalAlignment="Left" VerticalAlignment="Center" Margin="19,0,0,0"
                 Background="#F816181E" BorderBrush="#38FFFFFF" BorderThickness="1"
-                Opacity="0" RenderTransformOrigin="0.5,0.5">
+                Opacity="0" RenderTransformOrigin="0.5,0.5"
+                MouseEnter="OnPillMouseEnter"
+                MouseLeave="OnPillMouseLeave">
             <Border.Effect>
                 <DropShadowEffect Color="#000000" BlurRadius="14" ShadowDepth="3" Opacity="0.38" />
             </Border.Effect>
@@ -22,67 +94,193 @@
                     <TranslateTransform x:Name="PillTranslate" Y="-10" />
                 </TransformGroup>
             </Border.RenderTransform>
+
             <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="*" />
-                    <RowDefinition Height="136" />
-                    <RowDefinition Height="*" />
-                </Grid.RowDefinitions>
-                <TextBlock x:Name="VolumeText" Text="100" Margin="0,3,0,0"
-                           FontFamily="Segoe UI" FontSize="16" FontWeight="SemiBold"
-                           Foreground="White" TextOptions.TextFormattingMode="Display"
-                           HorizontalAlignment="Center" VerticalAlignment="Center"
-                           RenderTransformOrigin="0.5,0.5">
-                    <TextBlock.RenderTransform>
-                        <ScaleTransform x:Name="TextScale" />
-                    </TextBlock.RenderTransform>
-                </TextBlock>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="56" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
 
-                <local:WaterGauge x:Name="Gauge" Grid.Row="1" Width="44" />
-                <Border Grid.Row="1" Width="44" CornerRadius="22"
-                        BorderThickness="1" BorderBrush="#20FFFFFF" />
+                <!-- Compact Elemental Gauge Column -->
+                <Grid Grid.Column="0" Background="Transparent" MouseWheel="OnMasterWheel">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="136" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <TextBlock x:Name="VolumeText" Text="100" Margin="0,3,0,0"
+                               FontFamily="Segoe UI" FontSize="16" FontWeight="SemiBold"
+                               Foreground="White" TextOptions.TextFormattingMode="Display"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                               RenderTransformOrigin="0.5,0.5">
+                        <TextBlock.RenderTransform>
+                            <ScaleTransform x:Name="TextScale" />
+                        </TextBlock.RenderTransform>
+                    </TextBlock>
 
-                <Grid x:Name="IconContainer"
-                      Grid.Row="2"
-                      Width="22"
-                      Height="22"
-                      Margin="0,0,0,3"
-                      RenderTransformOrigin="0.5,0.5">
-                    <Grid.RenderTransform>
-                        <ScaleTransform x:Name="IconScale" ScaleX="1" ScaleY="1" />
-                    </Grid.RenderTransform>
+                    <local:WaterGauge x:Name="Gauge" Grid.Row="1" Width="44" />
+                    <Border Grid.Row="1" Width="44" CornerRadius="22"
+                            BorderThickness="1" BorderBrush="#20FFFFFF" />
 
-                    <Canvas Width="22" Height="22">
-                        <!-- Speaker base -->
-                        <Path x:Name="SpeakerBase"
-                              Fill="#FFFFFFFF"
-                              Data="M3,8.5 L7,8.5 L12,4.2 C12.4,3.8 13,4.1 13,4.7 L13,17.3 C13,17.9 12.4,18.2 12,17.8 L7,13.5 L3,13.5 C2.4,13.5 2,13.1 2,12.5 L2,9.5 C2,8.9 2.4,8.5 3,8.5 Z" />
+                    <Grid x:Name="IconContainer"
+                          Grid.Row="2"
+                          Width="22"
+                          Height="22"
+                          Margin="0,0,0,3"
+                          Cursor="Hand"
+                          MouseLeftButtonUp="OnMasterIconClick"
+                          RenderTransformOrigin="0.5,0.5">
+                        <Grid.RenderTransform>
+                            <ScaleTransform x:Name="IconScale" ScaleX="1" ScaleY="1" />
+                        </Grid.RenderTransform>
 
-                        <!-- Wave 1 (Low) -->
-                        <Path x:Name="Wave1"
-                              Stroke="#FFFFFFFF"
-                              StrokeThickness="1.8"
-                              StrokeStartLineCap="Round"
-                              StrokeEndLineCap="Round"
-                              Data="M15.4,8.4 C16.3,9.4 16.8,10.2 16.8,11 C16.8,11.8 16.3,12.6 15.4,13.6" />
+                        <Canvas Width="22" Height="22">
+                            <Path x:Name="SpeakerBase"
+                                  Fill="#FFFFFFFF"
+                                  Data="M3,8.5 L7,8.5 L12,4.2 C12.4,3.8 13,4.1 13,4.7 L13,17.3 C13,17.9 12.4,18.2 12,17.8 L7,13.5 L3,13.5 C2.4,13.5 2,13.1 2,12.5 L2,9.5 C2,8.9 2.4,8.5 3,8.5 Z" />
+                            <Path x:Name="Wave1"
+                                  Stroke="#FFFFFFFF"
+                                  StrokeThickness="1.8"
+                                  StrokeStartLineCap="Round"
+                                  StrokeEndLineCap="Round"
+                                  Data="M15.4,8.4 C16.3,9.4 16.8,10.2 16.8,11 C16.8,11.8 16.3,12.6 15.4,13.6" />
+                            <Path x:Name="Wave2"
+                                  Stroke="#FFFFFFFF"
+                                  StrokeThickness="1.8"
+                                  StrokeStartLineCap="Round"
+                                  StrokeEndLineCap="Round"
+                                  Data="M17.8,6.0 C19.3,7.6 20.1,9.3 20.1,11 C20.1,12.7 19.3,14.4 17.8,16.0" />
+                            <Path x:Name="MuteCross"
+                                  Visibility="Collapsed"
+                                  Stroke="#B3FFFFFF"
+                                  StrokeThickness="1.9"
+                                  StrokeStartLineCap="Round"
+                                  StrokeEndLineCap="Round"
+                                  Data="M15.5,8.5 L20,13.5 M20,8.5 L15.5,13.5" />
+                        </Canvas>
+                    </Grid>
+                </Grid>
 
-                        <!-- Wave 2 (High) -->
-                        <Path x:Name="Wave2"
-                              Stroke="#FFFFFFFF"
-                              StrokeThickness="1.8"
-                              StrokeStartLineCap="Round"
-                              StrokeEndLineCap="Round"
-                              Data="M17.8,6.0 C19.3,7.6 20.1,9.3 20.1,11 C20.1,12.7 19.3,14.4 17.8,16.0" />
+                <!-- Expanded Universal Controller Panel -->
+                <Grid x:Name="ControllerPanel"
+                      Grid.Column="1"
+                      Margin="4,12,14,12"
+                      Opacity="0"
+                      Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
 
-                        <!-- Mute X -->
-                        <Path x:Name="MuteCross"
-                              Visibility="Collapsed"
-                              Stroke="#B3FFFFFF"
-                              StrokeThickness="1.9"
-                              StrokeStartLineCap="Round"
-                              StrokeEndLineCap="Round"
-                              Data="M15.5,8.5 L20,13.5 M20,8.5 L15.5,13.5" />
-                    </Canvas>
+                    <!-- Universal Media Controls (YouTube, Square, Spotify, etc.) -->
+                    <Border Grid.Row="0" Padding="8,6,8,8" CornerRadius="12" Background="#10FFFFFF">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <Grid Grid.Row="0" Margin="0,0,0,6" Cursor="Hand" MouseLeftButtonUp="OnMediaSourceClick">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock x:Name="MediaTitleText"
+                                               Text="Nenhuma mídia ativa"
+                                               Foreground="#FFFFFFFF"
+                                               FontFamily="Segoe UI"
+                                               FontSize="12"
+                                               FontWeight="SemiBold"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <TextBlock x:Name="MediaSubText"
+                                               Text="YouTube, Square ou player"
+                                               Foreground="#99FFFFFF"
+                                               FontFamily="Segoe UI"
+                                               FontSize="10"
+                                               TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                                <Border Grid.Column="1" VerticalAlignment="Top" Padding="5,1" CornerRadius="6" Background="#1CFFFFFF" Margin="6,0,0,0">
+                                    <TextBlock x:Name="MediaSourceBadge"
+                                               Text="Global"
+                                               Foreground="#CCFFFFFF"
+                                               FontFamily="Segoe UI"
+                                               FontSize="9"
+                                               FontWeight="SemiBold" />
+                                </Border>
+                            </Grid>
+
+                            <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Center">
+                                <Button Style="{StaticResource MediaBtnStyle}" Click="OnPrevClick" Margin="0,0,8,0">
+                                    <Path Fill="#FFFFFFFF" Data="M4,5 L5.6,5 L5.6,13 L4,13 Z M13,5 L6.8,9 L13,13 Z" Width="16" Height="16" Stretch="Uniform" />
+                                </Button>
+                                <Button x:Name="PlayPauseBtn" Style="{StaticResource MediaBtnStyle}" Click="OnPlayPauseClick" Margin="0,0,8,0">
+                                    <Path x:Name="PlayPauseGlyph" Fill="#FFFFFFFF" Data="M6,4 L14,9 L6,14 Z" Width="15" Height="15" Stretch="Uniform" />
+                                </Button>
+                                <Button Style="{StaticResource MediaBtnStyle}" Click="OnNextClick">
+                                    <Path Fill="#FFFFFFFF" Data="M5,5 L11.2,9 L5,13 Z M12.4,5 L14,5 L14,13 L12.4,13 Z" Width="16" Height="16" Stretch="Uniform" />
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Divider -->
+                    <TextBlock Grid.Row="1"
+                               Text="APLICATIVOS"
+                               Foreground="#7AFFFFFF"
+                               FontFamily="Segoe UI"
+                               FontSize="9.5"
+                               FontWeight="SemiBold"
+                               Margin="4,8,0,4" />
+
+                    <!-- Per-App Volume Mixer -->
+                    <ScrollViewer Grid.Row="2"
+                                  VerticalScrollBarVisibility="Hidden"
+                                  HorizontalScrollBarVisibility="Disabled">
+                        <ItemsControl x:Name="AppSessionsList">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="2,2,2,4" Background="Transparent" MouseWheel="OnAppRowWheel">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="20" />
+                                            <ColumnDefinition Width="62" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="26" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <Border Grid.Column="0" Width="18" Height="18" CornerRadius="4"
+                                                Cursor="Hand" MouseLeftButtonUp="OnAppMuteClick">
+                                            <Image Source="{Binding Icon}" Width="15" Height="15"
+                                                   Opacity="{Binding IconOpacity}" />
+                                        </Border>
+
+                                        <TextBlock Grid.Column="1"
+                                                   Text="{Binding DisplayName}"
+                                                   Foreground="#E6FFFFFF"
+                                                   FontFamily="Segoe UI"
+                                                   FontSize="11"
+                                                   VerticalAlignment="Center"
+                                                   Margin="4,0,4,0"
+                                                   TextTrimming="CharacterEllipsis" />
+
+                                        <Slider Grid.Column="2"
+                                                Style="{StaticResource CleanSliderStyle}"
+                                                Value="{Binding VolumePercent, Mode=TwoWay}"
+                                                ValueChanged="OnAppSliderChanged" />
+
+                                        <TextBlock Grid.Column="3"
+                                                   Text="{Binding VolumePercentText}"
+                                                   Foreground="#B3FFFFFF"
+                                                   FontFamily="Segoe UI"
+                                                   FontSize="10.5"
+                                                   HorizontalAlignment="Right"
+                                                   VerticalAlignment="Center" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
                 </Grid>
             </Grid>
         </Border>
