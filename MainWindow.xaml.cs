@@ -100,8 +100,8 @@ namespace VolumeIsland
             SetupTrayIcon();
             _source = HwndSource.FromHwnd(new WindowInteropHelper(this).Handle);
             _source.AddHook(MenuMessage);
-            // Ctrl+Alt+F10 with MOD_NOREPEAT. Relaunching the app also opens this menu.
-            RegisterHotKey(_source.Handle, MenuHotkey, 0x4003, (uint)Keys.F10);
+            // Ctrl+Alt+F12 with MOD_NOREPEAT. Relaunching the app also opens this menu.
+            RegisterHotKey(_source.Handle, MenuHotkey, 0x4003, (uint)Keys.F12);
 
             WindowsOsdHider.StartHook();
 
@@ -366,7 +366,7 @@ namespace VolumeIsland
             menu.Items.Add(ThemeItem("Água", Element.Water));
             menu.Items.Add(ThemeItem("Vento", Element.Wind));
             menu.Items.Add(ThemeItem("Fogo", Element.Fire));
-            menu.Items.Add(ThemeItem("Raio", Element.Lightning));
+            menu.Items.Add(ThemeItem("Trovão", Element.Lightning));
             menu.Items.Add(ThemeItem("Terra", Element.Earth));
             menu.Items.Add(ThemeItem("Luz", Element.Light));
             menu.Items.Add(ThemeItem("Dark", Element.Dark));

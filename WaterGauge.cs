@@ -27,14 +27,6 @@ namespace VolumeIsland
         private double _amplitude;
 
         private static readonly Brush Track = new SolidColorBrush(Color.FromRgb(46, 51, 60));
-        private static readonly Brush BackWave = new SolidColorBrush(Color.FromRgb(151, 227, 255));
-        private static readonly Brush Water = new LinearGradientBrush(
-            new GradientStopCollection
-            {
-                new GradientStop(Color.FromRgb(94, 218, 255), 0),
-                new GradientStop(Color.FromRgb(34, 169, 250), 0.42),
-                new GradientStop(Color.FromRgb(35, 111, 239), 1)
-            }, new Point(0, 0), new Point(0, 1));
 
         public WaterGauge()
         {
@@ -99,53 +91,19 @@ namespace VolumeIsland
             dc.DrawGeometry(Track, null, tank);
             if (_level <= 0) return;
             double y = h * (1 - _level);
-            if (Theme != Element.Water && Theme != Element.Auto)
-            {
-                double energy = _amplitude / 4.8;
-                dc.PushClip(tank);
-                switch (Theme)
-                {
-                    case Element.Fire: ElementEffects.Fire(dc, w, h, y, _phase); break;
-                    case Element.Wind: ElementEffects.Wind(dc, w, h, y, _phase); break;
-                    case Element.Lightning: ElementEffects.Lightning(dc, w, h, y, _phase, energy); break;
-                    case Element.Earth: ElementEffects.Earth(dc, w, h, y, _phase, energy); break;
-                    case Element.Light: ElementEffects.Light(dc, w, h, y, _phase, energy); break;
-                    case Element.Dark: ElementEffects.Dark(dc, w, h, y, _phase, energy); break;
-                }
-                dc.Pop();
-                return;
-            }
-            if (_level >= 1)
-            {
-                dc.DrawGeometry(Water, null, tank);
-                return;
-            }
-
-            // Keep the crest inside the gauge even at 1% and 99%.
-            double a = Math.Min(_amplitude, Math.Min(y, h - y));
+            double energy = _amplitude / 4.8;
             dc.PushClip(tank);
-            DrawWave(dc, BackWave, w, h, y - 0.32 * a, 0.65 * a, _phase * 4.3);
-            DrawWave(dc, Water, w, h, y, a, -_phase * 5.8);
-            dc.Pop();
-        }
-
-        private static void DrawWave(DrawingContext dc, Brush brush, double w, double h,
-                                     double y, double amplitude, double phase)
-        {
-            var shape = new StreamGeometry();
-            using (var path = shape.Open())
+            switch (Theme)
             {
-                path.BeginFigure(new Point(0, h), true, true);
-                const int steps = 32;
-                for (int i = 0; i <= steps; i++)
-                {
-                    double x = (double)i / steps;
-                    path.LineTo(new Point(x * w, y + amplitude * Math.Sin(x * 2 * Math.PI + phase)), false, false);
-                }
-                path.LineTo(new Point(w, h), false, false);
+                case Element.Fire: ElementEffects.Fire(dc, w, h, y, _phase, energy); break;
+                case Element.Wind: ElementEffects.Wind(dc, w, h, y, _phase, energy); break;
+                case Element.Lightning: ElementEffects.Lightning(dc, w, h, y, _phase, energy); break;
+                case Element.Earth: ElementEffects.Earth(dc, w, h, y, _phase, energy); break;
+                case Element.Light: ElementEffects.Light(dc, w, h, y, _phase, energy); break;
+                case Element.Dark: ElementEffects.Dark(dc, w, h, y, _phase, energy); break;
+                default: ElementEffects.Water(dc, w, h, y, _phase, energy); break;
             }
-            shape.Freeze();
-            dc.DrawGeometry(brush, null, shape);
+            dc.Pop();
         }
     }
 }
