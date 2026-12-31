@@ -51,41 +51,6 @@ namespace VolumeIsland
             }
         }
 
-        public void SetMasterVolume(float level)
-        {
-            lock (_lock)
-            {
-                if (_endpointVolume == null) return;
-                float clamped = Math.Max(0f, Math.Min(1f, level));
-                try
-                {
-                    _endpointVolume.SetMasterVolumeLevelScalar(clamped, Guid.Empty);
-                    if (clamped > 0f)
-                    {
-                        bool muted;
-                        _endpointVolume.GetMute(out muted);
-                        if (muted) _endpointVolume.SetMute(false, Guid.Empty);
-                    }
-                }
-                catch { }
-            }
-        }
-
-        public void ToggleMute()
-        {
-            lock (_lock)
-            {
-                if (_endpointVolume == null) return;
-                try
-                {
-                    bool muted;
-                    _endpointVolume.GetMute(out muted);
-                    _endpointVolume.SetMute(!muted, Guid.Empty);
-                }
-                catch { }
-            }
-        }
-
         private void InitializeEndpoint()
         {
             lock (_lock)
