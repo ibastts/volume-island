@@ -603,195 +603,175 @@ namespace VolumeIsland
             dc.Pop();
         }
 
-        private static readonly Brush Abyss = Gradient(0x232733, 0x0E1017, 0x030306);
-        private static readonly Brush StormCloudBack = Gradient(0xC8D2E8, 0x383F52, 0x0A0C12);
-        private static readonly Brush StormAbyss = Gradient(0x1A1D28, 0x090A0F, 0x030306);
-        private static readonly Brush Void = new SolidColorBrush(Rgb(0x030306));
-        private static readonly Brush DarkSmoke = new RadialGradientBrush(
-            new GradientStopCollection {
-                new GradientStop(Color.FromArgb(235, 3, 4, 7), 0.68),
-                new GradientStop(Color.FromArgb(132, 6, 7, 12), 0.84),
-                new GradientStop(Color.FromArgb(0, 10, 12, 18), 1) });
-        private static readonly Brush OuterSmoke = new SolidColorBrush(Color.FromArgb(88, 6, 7, 12));
-        private static readonly Brush Moonlight = new SolidColorBrush(Rgb(0xF0F4FF));
+        private static readonly Brush Abyss = Gradient(0x090C14, 0x04060B, 0x010204);
+        private static readonly Brush StormCloudBack = Gradient(0x2E261F, 0x0C0E15, 0x030408);
+        private static readonly Brush StormAbyss = Gradient(0x0A0D14, 0x04060A, 0x010204);
+        private static readonly Brush Void = new SolidColorBrush(Rgb(0x030509));
+        private static readonly Brush EclipseShell = new LinearGradientBrush(
+            Rgb(0x1B2334), Rgb(0x04060B), new Point(0.85, 0.15), new Point(0.15, 0.85));
+        private static readonly Brush WarmMote = new SolidColorBrush(Rgb(0xFFE7B8));
         private static readonly Brush EclipseGlow = new RadialGradientBrush(
             new GradientStopCollection {
-                new GradientStop(Color.FromArgb(242, 255, 255, 255), 0),
-                new GradientStop(Color.FromArgb(158, 220, 228, 245), 0.34),
-                new GradientStop(Color.FromArgb(54, 134, 146, 175), 0.70),
-                new GradientStop(Color.FromArgb(0, 14, 16, 23), 1) });
-        private static readonly Brush GodRayFade = new RadialGradientBrush(
+                new GradientStop(Color.FromArgb(190, 255, 228, 164), 0),
+                new GradientStop(Color.FromArgb(96, 210, 140, 60), 0.40),
+                new GradientStop(Color.FromArgb(28, 98, 60, 26), 0.74),
+                new GradientStop(Color.FromArgb(0, 4, 6, 11), 1) });
+        private static readonly Brush DownRayFade = new LinearGradientBrush(
             new GradientStopCollection {
-                new GradientStop(Color.FromArgb(250, 255, 255, 255), 0.07),
-                new GradientStop(Color.FromArgb(165, 232, 238, 250), 0.30),
-                new GradientStop(Color.FromArgb(46, 162, 174, 200), 0.66),
-                new GradientStop(Color.FromArgb(0, 16, 18, 26), 1) });
+                new GradientStop(Color.FromArgb(215, 255, 236, 188), 0),
+                new GradientStop(Color.FromArgb(78, 204, 142, 68), 0.46),
+                new GradientStop(Color.FromArgb(0, 4, 6, 11), 1) }, new Point(0.5, 0), new Point(0.5, 1));
         private static readonly Brush CoronaHalo = new RadialGradientBrush(
             new GradientStopCollection {
-                new GradientStop(Colors.White, 0.42),
-                new GradientStop(Color.FromArgb(232, 245, 248, 255), 0.58),
-                new GradientStop(Color.FromArgb(96, 202, 212, 234), 0.78),
-                new GradientStop(Color.FromArgb(0, 180, 192, 220), 1) });
-        private static readonly Brush InnerCorona = new RadialGradientBrush(
+                new GradientStop(Color.FromArgb(255, 255, 249, 228), 0.54),
+                new GradientStop(Color.FromArgb(212, 248, 190, 100), 0.69),
+                new GradientStop(Color.FromArgb(76, 182, 108, 38), 0.85),
+                new GradientStop(Color.FromArgb(0, 44, 26, 10), 1) });
+        private static readonly Brush InnerRimGlow = new RadialGradientBrush(
             new GradientStopCollection {
-                new GradientStop(Colors.White, 0.76),
-                new GradientStop(Color.FromArgb(210, 242, 246, 255), 0.90),
-                new GradientStop(Color.FromArgb(0, 255, 255, 255), 1) });
-        private static readonly Brush MoonCore = new RadialGradientBrush(
+                new GradientStop(Color.FromArgb(255, 255, 250, 234), 0.78),
+                new GradientStop(Color.FromArgb(185, 250, 196, 108), 0.92),
+                new GradientStop(Color.FromArgb(0, 240, 170, 80), 1) });
+        private static readonly Brush GoldenMoonCore = new RadialGradientBrush(
             new GradientStopCollection {
-                new GradientStop(Colors.White, 0),
-                new GradientStop(Rgb(0xFAFCFF), 0.70),
-                new GradientStop(Rgb(0xD8DFEE), 1) }) { GradientOrigin = new Point(0.40, 0.36) };
-        private static readonly Brush LunarShade = new RadialGradientBrush(
-            Color.FromArgb(36, 112, 122, 146), Color.FromArgb(0, 112, 122, 146));
-        private static readonly Brush SilverRim = new LinearGradientBrush(
+                new GradientStop(Rgb(0xFFFDF4), 0),
+                new GradientStop(Rgb(0xFFE8B3), 0.55),
+                new GradientStop(Rgb(0xD8933E), 1) }) { GradientOrigin = new Point(0.32, 0.68) };
+        private static readonly Brush CoreCloudDark = new RadialGradientBrush(
+            Color.FromArgb(118, 42, 32, 26), Color.FromArgb(0, 42, 32, 26));
+        private static readonly Brush CoreCloudMid = new RadialGradientBrush(
+            Color.FromArgb(84, 74, 56, 42), Color.FromArgb(0, 74, 56, 42));
+        private static readonly Brush SoftStormCloud = new RadialGradientBrush(
             new GradientStopCollection {
-                new GradientStop(Rgb(0x8E98B0), 0),
-                new GradientStop(Rgb(0xF5F8FF), 0.5),
-                new GradientStop(Rgb(0x7C869E), 1) }, new Point(0, 0), new Point(1, 0));
-        private static readonly Pen Dusk = new Pen(SilverRim, 1.35);
-        private static readonly Pen SmokeArc = new Pen(new SolidColorBrush(Color.FromArgb(115, 6, 7, 12)), 1.05)
-            { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
-        private static readonly Geometry ShadowShardA = Geometry.Parse("M-2.4,-0.4 L-0.3,-2.1 2.5,-0.7 1.1,1.8 -1.6,1.5 Z");
-        private static readonly Geometry ShadowShardB = Geometry.Parse("M-1.9,-1.4 L1.6,-2.0 2.2,0.8 -0.6,2.2 -2.3,0.5 Z");
-
-        private static StreamGeometry SmokyRing(double baseR, double ox, double oy, double ripple, double time, double phaseShift)
-        {
-            var ring = new StreamGeometry();
-            using (var path = ring.Open())
-            {
-                const int steps = 64;
-                for (int i = 0; i <= steps; i++)
-                {
-                    double theta = 2 * Math.PI * i / steps;
-                    double wave = ripple * (0.42 * Math.Sin(theta * 6 - time * 5.8 + phaseShift)
-                                          + 0.34 * Math.Cos(theta * 9 + time * 8.2 - phaseShift)
-                                          + 0.24 * Math.Sin(theta * 13 - time * 11.4));
-                    double r = baseR + wave + 0.38 * Math.Sin(theta - 0.75);
-                    var pt = new Point(ox + r * Math.Cos(theta), oy + r * Math.Sin(theta));
-                    if (i == 0) path.BeginFigure(pt, true, true);
-                    else path.LineTo(pt, true, true);
-                }
-            }
-            ring.Freeze();
-            return ring;
-        }
+                new GradientStop(Color.FromArgb(236, 4, 6, 11), 0),
+                new GradientStop(Color.FromArgb(165, 6, 8, 14), 0.55),
+                new GradientStop(Color.FromArgb(0, 6, 8, 14), 1) });
+        private static readonly Brush CloudGoldEdge = new RadialGradientBrush(
+            Color.FromArgb(86, 246, 186, 98), Color.FromArgb(0, 86, 52, 22));
+        private static readonly Brush WarmDuskRim = new LinearGradientBrush(
+            new GradientStopCollection {
+                new GradientStop(Rgb(0x464F61), 0),
+                new GradientStop(Rgb(0xE6C994), 0.5),
+                new GradientStop(Rgb(0x3F4758), 1) }, new Point(0, 0), new Point(1, 0));
+        private static readonly Brush TowerBackHaze = new RadialGradientBrush(
+            Color.FromArgb(54, 244, 192, 116), Color.FromArgb(0, 12, 14, 20));
+        private static readonly Brush TowerBody = Gradient(0x161922, 0x090B11, 0x030408);
+        private static readonly Brush TowerHighlight = new LinearGradientBrush(
+            Color.FromArgb(128, 255, 234, 184), Color.FromArgb(0, 176, 118, 50),
+            new Point(0, 0), new Point(0, 1));
+        private static readonly Pen Dusk = new Pen(WarmDuskRim, 1.2);
+        private static readonly Pen TowerRim = new Pen(new SolidColorBrush(Color.FromArgb(58, 238, 196, 132)), 0.55);
+        private static readonly Geometry MonolithTower = Geometry.Parse(
+            "M-12,0 L-10,-9 -7.2,-10 -6.2,-22 -4.1,-23 -3.0,-36 -1.3,-41 1.3,-41 " +
+            "3.0,-36 4.1,-23 6.2,-22 7.2,-10 10,-9 12,0 Z");
+        private static readonly Geometry TowerSpireLight = Geometry.Parse(
+            "M-0.9,-41 L0.9,-41 2.4,-7 -1.9,-7 Z");
 
         public static void Dark(DrawingContext dc, double w, double h, double y, double time, double energy)
         {
             double depth = h - y;
-            double a = Math.Min(Math.Min(y, depth), 2 + 4 * energy);
-            var surface = Swell(w, h, y, a, time * 5);
+            double a = Math.Min(Math.Min(y, depth), 1.8 + 3.6 * energy);
+            var surface = Swell(w, h, y, a, time * 4.8);
             dc.DrawGeometry(Abyss, Dusk, surface);
             dc.PushClip(surface);
+
             double size = Math.Min(1, depth / 30);
-            double cx = w * 0.5 + size * 1.5 * Math.Cos(time * 2.8);
-            double cy = y + depth * 0.40 + size * 1.5 * Math.Sin(time * 2.8);
+            double cx = w * 0.5 + size * 1.1 * Math.Cos(time * 2.3);
+            double cy = y + Math.Min(depth * 0.35, 35 + 8 * size) + size * 1.1 * Math.Sin(time * 2.3);
             var center = new Point(cx, cy);
-            dc.DrawEllipse(EclipseGlow, null, center, w * 0.96, size * 40);
 
-            // Two overlapping counter-drifting god-ray fans create soft crepuscular shafts.
-            for (int layer = 0; layer < 2; layer++)
+            // Tight warm golden-amber glow around the eclipse keeps the rest of the sky dark.
+            dc.DrawEllipse(EclipseGlow, null, center, 21 * size, 23 * size);
+
+            // Soft overlapping crepuscular shafts stream from behind the eclipse down to the citadel.
+            double rayReach = Math.Max(24 * size, h - cy);
+            var downRays = new StreamGeometry();
+            using (var path = downRays.Open())
             {
-                var shafts = new StreamGeometry();
-                using (var path = shafts.Open())
+                const int beams = 7;
+                for (int i = 0; i < beams; i++)
                 {
-                    int n = layer == 0 ? 12 : 8;
-                    const double reach = 148;
-                    double spin = layer == 0 ? -time * 0.32 : time * 0.21 + 0.24;
-                    for (int i = 0; i < n; i++)
-                    {
-                        double theta = 2 * Math.PI * i / n + spin;
-                        double dx = Math.Cos(theta), dy = Math.Sin(theta);
-                        double half = (layer == 0
-                            ? (i % 3 == 0 ? 0.14 : i % 2 == 0 ? 0.08 : 0.11)
-                            : (i % 2 == 0 ? 0.17 : 0.09)) * reach;
-                        path.BeginFigure(new Point(0, 0), true, true);
-                        path.LineTo(new Point(dx * reach - dy * half, dy * reach + dx * half), false, false);
-                        path.LineTo(new Point(dx * reach + dy * half, dy * reach - dx * half), false, false);
-                    }
+                    double spread = (i - 3) * 0.19 + 0.035 * Math.Sin(time * 2.1 + i * 1.3);
+                    double angle = Math.PI * 0.5 + spread;
+                    double dx = Math.Cos(angle), dy = Math.Sin(angle);
+                    double half = (i % 2 == 0 ? 5.4 : 3.6) * size;
+                    path.BeginFigure(center, true, true);
+                    path.LineTo(new Point(cx + dx * rayReach - half, cy + dy * rayReach), false, false);
+                    path.LineTo(new Point(cx + dx * rayReach + half, cy + dy * rayReach), false, false);
                 }
-                shafts.Freeze();
-                dc.PushTransform(new TranslateTransform(cx, cy));
-                dc.PushOpacity((layer == 0 ? 0.24 + 0.10 * energy : 0.17 + 0.08 * energy) * size);
-                dc.DrawGeometry(GodRayFade, null, shafts);
-                dc.Pop();
-                dc.Pop();
             }
+            downRays.Freeze();
+            dc.PushOpacity((0.14 + 0.06 * energy) * size);
+            dc.DrawGeometry(DownRayFade, null, downRays);
+            dc.Pop();
 
-            // Dark rock/shadow fragments float slowly through the light shafts.
-            double outerR = (10.5 + 0.55 * energy) * size;
-            for (int i = 0; i < 6; i++)
+            // Dark citadel/monolith silhouette rises out of the mist beneath the golden shafts.
+            double towerReveal = Math.Min(1, Math.Max(0, (depth - 34) / 42));
+            if (towerReveal > 0)
             {
-                double age = (time * (0.30 + 0.07 * (i % 3)) + i * 0.167) % 1;
-                double side = i % 2 == 0 ? -1 : 1;
-                double angle = -0.52 + (i % 3) * 0.48;
-                double dist = outerR * 1.28 + age * (w * 0.38);
-                double sx = cx + side * Math.Cos(angle) * dist;
-                double sy = cy + Math.Sin(angle) * dist * 1.25 + (i - 2.5) * 3.0 * size;
-                double shardScale = size * (0.44 + 0.22 * (i % 3)) * Math.Sin(Math.PI * age);
-                dc.PushOpacity(0.78 * Math.Sin(Math.PI * age));
-                dc.PushTransform(new TranslateTransform(sx, sy));
-                dc.PushTransform(new RotateTransform(time * (28 * side) + i * 53));
-                dc.PushTransform(new ScaleTransform(shardScale, shardScale));
-                dc.DrawGeometry(Void, null, i % 2 == 0 ? ShadowShardA : ShadowShardB);
-                dc.Pop();
+                double towerScale = (0.74 + 0.26 * towerReveal) * size;
+                dc.PushTransform(new TranslateTransform(w * 0.5, h));
+                dc.PushTransform(new ScaleTransform(towerScale, towerScale));
+                dc.DrawEllipse(TowerBackHaze, null, new Point(0, -18), 16, 22);
+                dc.DrawGeometry(TowerBody, TowerRim, MonolithTower);
+                dc.PushOpacity(0.50 + 0.22 * energy + 0.12 * Math.Sin(time * 3.2));
+                dc.DrawGeometry(TowerHighlight, null, TowerSpireLight);
                 dc.Pop();
                 dc.Pop();
                 dc.Pop();
             }
 
-            // Moonlit storm clouds roll below the eclipse.
-            double mistY = cy + 17 * size + depth * 0.14;
-            double amplitude = Math.Min(7.5, depth * 0.085);
-            dc.PushOpacity(0.46);
-            dc.DrawGeometry(StormCloudBack, null, Swell(w, h, mistY, amplitude, time * 4.1));
+            // Rolling pitch-dark storm clouds at the base and sparse warm embers.
+            double mistY = h - Math.Min(23 * size, depth * 0.21);
+            double amplitude = Math.Min(5.2, depth * 0.06);
+            dc.PushOpacity(0.58);
+            dc.DrawGeometry(StormCloudBack, null, Swell(w, h, mistY, amplitude, time * 3.6));
             dc.Pop();
-            dc.DrawGeometry(StormAbyss, null, Swell(w, h, mistY + 4.2 * size, amplitude * 0.9, time * 4.1 + 1.0));
-            dc.PushOpacity(size * 0.88);
-            Sparkles(dc, Moonlight, w, h, y, time * 0.72, energy, false);
+            dc.DrawGeometry(StormAbyss, null, Swell(w, h, mistY + 4.4 * size, amplitude * 0.85, time * 3.6 + 1.1));
+
+            dc.PushOpacity(size * 0.48);
+            Sparkles(dc, WarmMote, w, h, y, time * 0.55, energy, false);
             dc.Pop();
 
-            // Eclipse: blazing corona, multi-layered smoky black Getsuga ring, radiant full moon core.
-            double moonR = 7.3 + 0.35 * energy;
-            double ringR = 10.4 + 0.55 * energy;
-            double ripple = 0.52 + 0.42 * energy;
+            // Asymmetric Getsuga Eclipse: dark obsidian outer sphere + offset golden-ivory core.
+            double outerR = 10.5 + 0.45 * energy;
+            double innerR = 8.15 + 0.35 * energy;
             dc.PushTransform(new TranslateTransform(cx, cy));
             dc.PushTransform(new ScaleTransform(size, size));
             Point origin = new Point(0, 0);
 
-            dc.DrawEllipse(CoronaHalo, null, origin, ringR * 1.95, ringR * 1.95);
-            dc.DrawEllipse(DarkSmoke, null, new Point(0.35, 0.45), ringR + 2.5, ringR + 2.5);
-            dc.DrawGeometry(OuterSmoke, null, SmokyRing(ringR + 1.15, 0.38, 0.46, ripple * 1.05, time, 0.0));
+            dc.DrawEllipse(CoronaHalo, null, origin, outerR * 1.56, outerR * 1.56);
 
-            // Thin tangential dark wisps orbit tightly along the smoky rim.
-            for (int i = 0; i < 3; i++)
+            // Soft billowing dark storm clouds flank the corona with warm amber inner rims.
+            for (int i = 0; i < 4; i++)
             {
-                double a0 = time * 2.4 + i * 2 * Math.PI / 3;
-                double a1 = a0 + 0.85;
-                double wr = ringR + 1.45 + 0.35 * Math.Sin(time * 5 + i);
-                var wisp = new StreamGeometry();
-                using (var path = wisp.Open())
-                {
-                    var p0 = new Point(wr * Math.Cos(a0), wr * Math.Sin(a0));
-                    var pm = new Point((wr + 0.8) * Math.Cos((a0 + a1) * 0.5), (wr + 0.8) * Math.Sin((a0 + a1) * 0.5));
-                    var p1 = new Point(wr * Math.Cos(a1), wr * Math.Sin(a1));
-                    path.BeginFigure(p0, false, false);
-                    path.QuadraticBezierTo(pm, p1, true, true);
-                }
-                wisp.Freeze();
-                dc.DrawGeometry(null, SmokeArc, wisp);
+                double side = i % 2 == 0 ? -1 : 1;
+                double cyOff = i < 2 ? -5.0 : 6.8;
+                double driftX = 1.6 * Math.Sin(time * 1.7 + i * 1.8);
+                double px = side * (outerR + 5.2 + (i / 2) * 1.8) + driftX;
+                dc.DrawEllipse(CloudGoldEdge, null, new Point(px - side * 3.2, cyOff), 6.2, 4.4);
+                dc.DrawEllipse(SoftStormCloud, null, new Point(px, cyOff), 9.5, 5.8);
             }
 
-            dc.DrawGeometry(Void, null, SmokyRing(ringR, 0.28, 0.35, ripple * 0.82, time, 2.6));
+            // Outer dark obsidian crescent sphere.
+            dc.DrawEllipse(EclipseShell, null, origin, outerR, outerR);
 
-            dc.DrawEllipse(InnerCorona, null, origin, moonR + 0.95, moonR + 0.95);
-            dc.DrawEllipse(MoonCore, null, origin, moonR, moonR);
-            dc.PushClip(new EllipseGeometry(origin, moonR, moonR));
-            double drift = 1.9 * Math.Sin(time * 1.6);
-            dc.DrawEllipse(LunarShade, null, new Point(-2.1 + drift, -1.6), 5.2, 2.7);
-            dc.DrawEllipse(LunarShade, null, new Point(2.4 - drift * 0.8, 2.3), 5.8, 3.0);
-            dc.Pop();
+            // Offset warm golden-ivory eclipsed core (thick black crescent top-right, razor-thin rim bottom-left).
+            double wobbleX = 0.16 * Math.Cos(time * 2.4);
+            double wobbleY = 0.16 * Math.Sin(time * 2.4);
+            var coreCenter = new Point(-1.42 + wobbleX, 1.08 + wobbleY);
+            dc.PushClip(new EllipseGeometry(origin, outerR - 0.35, outerR - 0.35));
+            dc.DrawEllipse(InnerRimGlow, null, coreCenter, innerR + 0.85, innerR + 0.85);
+            dc.DrawEllipse(GoldenMoonCore, null, coreCenter, innerR, innerR);
+
+            // Soft misty storm-cloud wisps drifting across the golden core (no hard shapes).
+            dc.PushClip(new EllipseGeometry(coreCenter, innerR, innerR));
+            double cloudDrift = 1.8 * Math.Sin(time * 1.4);
+            dc.DrawEllipse(CoreCloudDark, null, new Point(coreCenter.X + 1.2 + cloudDrift, coreCenter.Y - 1.4), 5.8, 2.8);
+            dc.DrawEllipse(CoreCloudMid, null, new Point(coreCenter.X - 1.6 - cloudDrift * 0.7, coreCenter.Y + 1.3), 6.2, 3.0);
+            dc.DrawEllipse(CoreCloudDark, null, new Point(coreCenter.X + 0.4 - cloudDrift * 0.4, coreCenter.Y + 2.8), 5.0, 2.2);
+            dc.Pop(); // innerR clip
+            dc.Pop(); // outerR clip
 
             dc.Pop();
             dc.Pop();

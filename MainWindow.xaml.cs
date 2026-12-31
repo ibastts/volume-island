@@ -356,7 +356,7 @@ namespace VolumeIsland
                 startupItem.Checked = enable;
             };
 
-            var showTrayItem = new ToolStripMenuItem("Mostrar ícone na bandeja") { CheckOnClick = true };
+            var showTrayItem = new ToolStripMenuItem("Mostrar ícone na bandeja") { CheckOnClick = true, Checked = true };
             showTrayItem.Click += (s, e) => _trayIcon.Visible = showTrayItem.Checked;
 
             var exitItem = new ToolStripMenuItem("Sair");
@@ -385,11 +385,27 @@ namespace VolumeIsland
 
             _trayIcon = new NotifyIcon
             {
-                Icon = CreateMinimalWhiteIcon(),
+                Icon = LoadTrayIcon(),
                 Text = "VolumeIsland",
                 ContextMenuStrip = menu,
-                Visible = false
+                Visible = true
             };
+            _trayIcon.MouseClick += (s, e) =>
+            {
+                if (e.Button == MouseButtons.Left) ShowMenu();
+            };
+        }
+
+        private static System.Drawing.Icon LoadTrayIcon()
+        {
+            try
+            {
+                string exePath = System.Reflection.Assembly.GetExecutingAssembly().Location;
+                var appIcon = System.Drawing.Icon.ExtractAssociatedIcon(exePath);
+                if (appIcon != null) return appIcon;
+            }
+            catch { }
+            return CreateMinimalWhiteIcon();
         }
 
         private static System.Drawing.Icon CreateMinimalWhiteIcon()
