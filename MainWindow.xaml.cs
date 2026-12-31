@@ -47,6 +47,16 @@ namespace VolumeIsland
         [DllImport("user32.dll")]
         private static extern int SetWindowLong(IntPtr hwnd, int index, int newStyle);
 
+        [DllImport("user32.dll")]
+        private static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int X, int Y, int cx, int cy, uint uFlags);
+
+        private void EnsureTopmost()
+        {
+            if (_source == null || _source.Handle == IntPtr.Zero) return;
+            // Re-assert HWND_TOPMOST so VolumeIsland appears above borderless/fullscreen-windowed games.
+            SetWindowPos(_source.Handle, new IntPtr(-1), 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010 | 0x0040);
+        }
+
         public MainWindow(bool preview = false)
         {
             InitializeComponent();
@@ -205,6 +215,7 @@ namespace VolumeIsland
         private void AnimateShow()
         {
             _isVisible = true;
+            EnsureTopmost();
 
             var springEase = new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.36 };
             var cubicOut = new CubicEase { EasingMode = EasingMode.EaseOut };
@@ -217,6 +228,7 @@ namespace VolumeIsland
 
         private void AnimatePulse()
         {
+            EnsureTopmost();
             var bounceOut = new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.45 };
             var iconAnim = new DoubleAnimationUsingKeyFrames();
             iconAnim.KeyFrames.Add(new EasingDoubleKeyFrame(1.16, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(90)), new CubicEase { EasingMode = EasingMode.EaseOut }));
