@@ -5,7 +5,7 @@ using System.Windows.Forms;
 
 namespace VolumeIsland
 {
-    public enum Element { Auto, Water, Wind, Fire, Lightning, Earth, Light, Dark }
+    public enum Element { Auto, Water, Wind, Fire, Lightning, Earth, Light, Dark, Aurora, Sakura, Cosmos, Dunes, Grove, Lighthouse }
 
     internal static class ScreenTheme
     {
@@ -70,14 +70,22 @@ namespace VolumeIsland
                 // Don't mistake vivid blues for black or yellow for a white background.
                 if (value < 52 || (luma < 74 && chroma < 34)) { dark++; continue; }
                 if (luma >= 216 && chroma < 48) { light++; continue; }
-                if (chroma < 24) continue;
+                // Slate skies are less saturated than the other colored themes.
+                if (chroma < 12) continue;
 
                 double hue = c.GetHue();
                 Element tone;
-                if (hue < 14 || hue >= 338) tone = Element.Fire;
+                if (hue >= 190 && hue < 232 && chroma <= 60 && luma >= 74) tone = Element.Lighthouse;
+                else if (chroma < 24) continue;
+                else if (hue >= 40 && hue < 68 && value >= 180 && chroma >= 85) tone = Element.Dunes;
+                else if (hue >= 88 && hue < 138 && value >= 142) tone = Element.Grove;
+                else if ((hue >= 308 && hue < 343) || (hue >= 343 && c.B > 125 && c.B > c.G)) tone = Element.Sakura;
+                else if (hue < 14 || hue >= 343) tone = Element.Fire;
                 else if (hue < 43 && value >= 200 && chroma >= 155) tone = Element.Fire;
                 else if (hue < 78 || (hue < 138 && value < 142)) tone = Element.Earth;
-                else if (hue < 172) tone = Element.Wind;
+                else if (hue < 158) tone = Element.Wind;
+                else if (hue < 180 && c.G >= 90) tone = Element.Aurora;
+                else if (hue >= 223 && hue < 264 && value >= 132 && (c.R >= 35 || c.G >= 35)) tone = Element.Cosmos;
                 else if (hue < 257) tone = Element.Water;
                 else tone = Element.Lightning;
                 votes[(int)tone]++;

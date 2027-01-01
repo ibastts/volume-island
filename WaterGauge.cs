@@ -101,6 +101,12 @@ namespace VolumeIsland
                 case Element.Earth: ElementEffects.Earth(dc, w, h, y, _phase, energy); break;
                 case Element.Light: ElementEffects.Light(dc, w, h, y, _phase, energy); break;
                 case Element.Dark: ElementEffects.Dark(dc, w, h, y, _phase, energy); break;
+                case Element.Aurora: ElementEffects.Aurora(dc, w, h, y, _phase, energy); break;
+                case Element.Sakura: ElementEffects.Sakura(dc, w, h, y, _phase, energy); break;
+                case Element.Cosmos: ElementEffects.Cosmos(dc, w, h, y, _phase, energy); break;
+                case Element.Dunes: ElementEffects.Dunes(dc, w, h, y, _phase, energy); break;
+                case Element.Grove: ElementEffects.Grove(dc, w, h, y, _phase, energy); break;
+                case Element.Lighthouse: ElementEffects.Lighthouse(dc, w, h, y, _phase, energy); break;
                 default: ElementEffects.Water(dc, w, h, y, _phase, energy); break;
             }
             dc.Pop();

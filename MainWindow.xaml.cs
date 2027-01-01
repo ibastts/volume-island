@@ -25,6 +25,7 @@ namespace VolumeIsland
         private DispatcherTimer _hideTimer;
         private DispatcherTimer _osdSuppressTimer;
         private NotifyIcon _trayIcon;
+        private TrayMenuWindow _menuWindow;
         private Element _mode = Element.Auto;
         private int _sampleVersion;
         private const int MenuHotkey = 1;
@@ -81,7 +82,9 @@ namespace VolumeIsland
             PositionWindow();
             AnimateShow();
             foreach (Element element in new[] { Element.Water, Element.Wind, Element.Fire, Element.Lightning,
-                                                Element.Earth, Element.Light, Element.Dark })
+                                                Element.Earth, Element.Light, Element.Dark,
+                                                Element.Aurora, Element.Sakura, Element.Cosmos,
+                                                Element.Dunes, Element.Grove, Element.Lighthouse })
             foreach (int level in new[] { 72, 43 })
             {
                 Gauge.Theme = element;
@@ -140,10 +143,11 @@ namespace VolumeIsland
             if (_hideTimer != null) _hideTimer.Stop();
             if (_osdSuppressTimer != null) _osdSuppressTimer.Stop();
             if (_audioMonitor != null) _audioMonitor.Dispose();
+            if (_menuWindow != null) _menuWindow.Close();
             if (_trayIcon != null)
             {
                 _trayIcon.Visible = false;
-                _trayIcon.ContextMenuStrip.Dispose();
+                if (_trayIcon.ContextMenuStrip != null) _trayIcon.ContextMenuStrip.Dispose();
                 _trayIcon.Dispose();
             }
         }
@@ -298,101 +302,52 @@ namespace VolumeIsland
 
         internal void ShowMenu()
         {
-            if (!_initialized) return;
-            var menu = _trayIcon.ContextMenuStrip;
-            if (menu.Visible) menu.Close();
-            else menu.Show(System.Windows.Forms.Cursor.Position);
-        }
-
-        private ToolStripMenuItem ThemeItem(string label, Element mode)
-        {
-            var item = new ToolStripMenuItem(label) { Checked = mode == _mode, Tag = mode };
-            item.Click += (s, e) =>
+            if (!_initialized || _menuWindow == null) return;
+            if (_menuWindow.IsMenuOpen)
             {
-                _mode = mode;
-                foreach (ToolStripItem entry in _trayIcon.ContextMenuStrip.Items)
-                {
-                    var option = entry as ToolStripMenuItem;
-                    if (option != null && option.Tag is Element)
-                        option.Checked = (Element)option.Tag == mode;
-                }
-                ShowCurrentVolume();
-            };
-            return item;
+                _menuWindow.CloseMenu();
+                return;
+            }
+            _menuWindow.OpenAt(
+                System.Windows.Forms.Cursor.Position,
+                _mode,
+                _positionMode,
+                IsStartupEnabled(),
+                _trayIcon != null && _trayIcon.Visible);
         }
 
         private void SetupTrayIcon()
         {
-            var menu = new ContextMenuStrip();
-
-            var posTopLeft = new ToolStripMenuItem("Posição: Superior esquerda") { Checked = true };
-            var posBelowSquare = new ToolStripMenuItem("Posição: Abaixo do Square");
-            var posTop = new ToolStripMenuItem("Posição: Topo central");
-            var posBottom = new ToolStripMenuItem("Posição: Parte inferior");
-
-            Action<string> setPosition = mode =>
+            _menuWindow = new TrayMenuWindow();
+            _menuWindow.ThemeSelected += mode =>
             {
-                _positionMode = mode;
-                posTopLeft.Checked = mode == "TopLeft";
-                posBelowSquare.Checked = mode == "BelowSquare";
-                posTop.Checked = mode == "Top";
-                posBottom.Checked = mode == "Bottom";
+                _mode = mode;
                 ShowCurrentVolume();
             };
-
-            posTopLeft.Click += (s, e) => setPosition("TopLeft");
-            posBelowSquare.Click += (s, e) => setPosition("BelowSquare");
-            posTop.Click += (s, e) => setPosition("Top");
-            posBottom.Click += (s, e) => setPosition("Bottom");
-
-            var testShow = new ToolStripMenuItem("Testar animação");
-            testShow.Click += (s, e) => ShowCurrentVolume();
-
-            var startupItem = new ToolStripMenuItem("Iniciar com o Windows") { Checked = IsStartupEnabled() };
-            startupItem.Click += (s, e) =>
+            _menuWindow.PositionSelected += pos =>
             {
-                bool enable = !startupItem.Checked;
-                SetStartup(enable);
-                startupItem.Checked = enable;
+                _positionMode = pos;
+                ShowCurrentVolume();
             };
-
-            var showTrayItem = new ToolStripMenuItem("Mostrar ícone na bandeja") { CheckOnClick = true, Checked = true };
-            showTrayItem.Click += (s, e) => _trayIcon.Visible = showTrayItem.Checked;
-
-            var exitItem = new ToolStripMenuItem("Sair");
-            exitItem.Click += (s, e) => System.Windows.Application.Current.Shutdown();
-
-            menu.Items.Add(ThemeItem("Automático pela cor da tela", Element.Auto));
-            menu.Items.Add(ThemeItem("Água", Element.Water));
-            menu.Items.Add(ThemeItem("Vento", Element.Wind));
-            menu.Items.Add(ThemeItem("Fogo", Element.Fire));
-            menu.Items.Add(ThemeItem("Trovão", Element.Lightning));
-            menu.Items.Add(ThemeItem("Terra", Element.Earth));
-            menu.Items.Add(ThemeItem("Luz", Element.Light));
-            menu.Items.Add(ThemeItem("Dark", Element.Dark));
-            menu.Items.Add(new ToolStripSeparator());
-            menu.Items.Add(testShow);
-            menu.Items.Add(new ToolStripSeparator());
-            menu.Items.Add(posTopLeft);
-            menu.Items.Add(posBelowSquare);
-            menu.Items.Add(posTop);
-            menu.Items.Add(posBottom);
-            menu.Items.Add(new ToolStripSeparator());
-            menu.Items.Add(startupItem);
-            menu.Items.Add(showTrayItem);
-            menu.Items.Add(new ToolStripSeparator());
-            menu.Items.Add(exitItem);
+            _menuWindow.TestRequested += () => ShowCurrentVolume();
+            _menuWindow.StartupToggled += enable => SetStartup(enable);
+            _menuWindow.ShowTrayToggled += visible =>
+            {
+                if (_trayIcon != null) _trayIcon.Visible = visible;
+            };
+            _menuWindow.ExitRequested += () => System.Windows.Application.Current.Shutdown();
 
             _trayIcon = new NotifyIcon
             {
                 Icon = LoadTrayIcon(),
                 Text = "VolumeIsland",
-                ContextMenuStrip = menu,
                 Visible = true
             };
-            _trayIcon.MouseClick += (s, e) =>
+            _trayIcon.MouseUp += (s, e) =>
             {
-                if (e.Button == MouseButtons.Left) ShowMenu();
+                if (e.Button != MouseButtons.Left && e.Button != MouseButtons.Right) return;
+                if (Math.Abs(Environment.TickCount - _menuWindow.LastOutsideCloseTick) < 260) return;
+                ShowMenu();
             };
         }
 

@@ -4,7 +4,7 @@ using System.Windows.Media;
 
 namespace VolumeIsland
 {
-    internal static class ElementEffects
+    internal static partial class ElementEffects
     {
         private static Color Rgb(int value)
         {
