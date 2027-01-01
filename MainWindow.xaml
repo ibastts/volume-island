@@ -9,20 +9,21 @@
         ShowInTaskbar="False" ShowActivated="False"
         ResizeMode="NoResize" IsHitTestVisible="False" Focusable="False">
     <Grid>
-        <Border x:Name="IslandPill"
-                Width="58" Height="216" CornerRadius="29"
-                Background="#F816181E" BorderBrush="#38FFFFFF" BorderThickness="1"
-                Opacity="0" RenderTransformOrigin="0.5,0.5">
-            <Border.Effect>
-                <DropShadowEffect Color="#000000" BlurRadius="14" ShadowDepth="3" Opacity="0.38" />
-            </Border.Effect>
-            <Border.RenderTransform>
+        <Grid x:Name="IslandPill" Width="58" Height="216"
+              Opacity="0" RenderTransformOrigin="0.5,0.5">
+            <Grid.RenderTransform>
                 <TransformGroup>
-                    <ScaleTransform x:Name="PillScale" ScaleX="0.9" ScaleY="0.9" />
-                    <TranslateTransform x:Name="PillTranslate" Y="-10" />
+                    <ScaleTransform x:Name="PillScale" ScaleX="0.62" ScaleY="0.62" />
+                    <TranslateTransform x:Name="PillTranslate" Y="29" />
                 </TransformGroup>
-            </Border.RenderTransform>
-            <Grid>
+            </Grid.RenderTransform>
+            <!-- Only the static shell casts a shadow. The scene changes every frame. -->
+            <Border CornerRadius="29" Background="#F816181E" BorderBrush="#38FFFFFF" BorderThickness="1">
+                <Border.Effect>
+                    <DropShadowEffect Color="#000000" BlurRadius="14" ShadowDepth="3" Opacity="0.38" />
+                </Border.Effect>
+            </Border>
+            <Grid Margin="1">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="*" />
                     <RowDefinition Height="136" />
@@ -56,35 +57,35 @@
                         <!-- Speaker base -->
                         <Path x:Name="SpeakerBase"
                               Fill="#FFFFFFFF"
-                              Data="M3,8.5 L7,8.5 L12,4.2 C12.4,3.8 13,4.1 13,4.7 L13,17.3 C13,17.9 12.4,18.2 12,17.8 L7,13.5 L3,13.5 C2.4,13.5 2,13.1 2,12.5 L2,9.5 C2,8.9 2.4,8.5 3,8.5 Z" />
+                              Data="M3,8 H6 L11.3,3.6 Q13,2.3 13,4.4 V17.6 Q13,19.7 11.3,18.4 L6,14 H3 Q1,14 1,12 V10 Q1,8 3,8 Z" />
 
                         <!-- Wave 1 (Low) -->
                         <Path x:Name="Wave1"
                               Stroke="#FFFFFFFF"
-                              StrokeThickness="1.8"
+                              StrokeThickness="2"
                               StrokeStartLineCap="Round"
                               StrokeEndLineCap="Round"
-                              Data="M15.4,8.4 C16.3,9.4 16.8,10.2 16.8,11 C16.8,11.8 16.3,12.6 15.4,13.6" />
+                              Data="M16,8 Q18,11 16,14" />
 
                         <!-- Wave 2 (High) -->
                         <Path x:Name="Wave2"
                               Stroke="#FFFFFFFF"
-                              StrokeThickness="1.8"
+                              StrokeThickness="2"
                               StrokeStartLineCap="Round"
                               StrokeEndLineCap="Round"
-                              Data="M17.8,6.0 C19.3,7.6 20.1,9.3 20.1,11 C20.1,12.7 19.3,14.4 17.8,16.0" />
+                              Data="M19,5 Q23,11 19,17" />
 
                         <!-- Mute X -->
                         <Path x:Name="MuteCross"
                               Visibility="Collapsed"
-                              Stroke="#B3FFFFFF"
-                              StrokeThickness="1.9"
+                              Stroke="#FFFFFFFF"
+                              StrokeThickness="2"
                               StrokeStartLineCap="Round"
                               StrokeEndLineCap="Round"
                               Data="M15.5,8.5 L20,13.5 M20,8.5 L15.5,13.5" />
                     </Canvas>
                 </Grid>
             </Grid>
-        </Border>
+        </Grid>
     </Grid>
 </Window>

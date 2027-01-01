@@ -93,7 +93,7 @@ namespace VolumeIsland
                 await System.Threading.Tasks.Task.Delay(950);
             }
             AnimateHide();
-            await System.Threading.Tasks.Task.Delay(260);
+            await System.Threading.Tasks.Task.Delay(310);
             System.Windows.Application.Current.Shutdown();
         }
 
@@ -216,49 +216,94 @@ namespace VolumeIsland
             Gauge.SetLevel(level / 100.0, animateBar);
         }
 
+        // Reuse frozen timelines. Starting from the current value also handles
+        // a new key press while the pill is still fading out.
+        private static DoubleAnimationUsingKeyFrames Settle(double peak, double rest, int rise, int total)
+        {
+            var animation = new DoubleAnimationUsingKeyFrames();
+            animation.KeyFrames.Add(new EasingDoubleKeyFrame(peak, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(rise)),
+                new CubicEase { EasingMode = EasingMode.EaseOut }));
+            animation.KeyFrames.Add(new EasingDoubleKeyFrame(rest, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(total)),
+                new SineEase { EasingMode = EasingMode.EaseInOut }));
+            animation.Freeze();
+            return animation;
+        }
+
+        private static readonly DoubleAnimationUsingKeyFrames Pop = Settle(1.055, 1, 230, 465);
+        private static readonly DoubleAnimationUsingKeyFrames Lift = Settle(-3, 0, 235, 460);
+        private static readonly DoubleAnimationUsingKeyFrames IconPulse = Settle(1.105, 1, 74, 210);
+        private static readonly DoubleAnimationUsingKeyFrames TextPulse = Settle(1.055, 1, 70, 190);
+        private readonly System.Diagnostics.Stopwatch _pulseClock = new System.Diagnostics.Stopwatch();
+
+        private static void Scale(ScaleTransform target, DoubleAnimationBase animation)
+        {
+            target.BeginAnimation(ScaleTransform.ScaleXProperty, animation);
+            target.BeginAnimation(ScaleTransform.ScaleYProperty, animation);
+        }
+
         private void AnimateShow()
         {
-            _isVisible = true;
             EnsureTopmost();
-
-            var springEase = new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.36 };
-            var cubicOut = new CubicEase { EasingMode = EasingMode.EaseOut };
-
-            IslandPill.BeginAnimation(OpacityProperty, new DoubleAnimation(1.0, TimeSpan.FromMilliseconds(200)) { EasingFunction = cubicOut });
-            PillScale.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(1.0, TimeSpan.FromMilliseconds(320)) { EasingFunction = springEase });
-            PillScale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(1.0, TimeSpan.FromMilliseconds(320)) { EasingFunction = springEase });
-            PillTranslate.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0, TimeSpan.FromMilliseconds(300)) { EasingFunction = springEase });
+            if (_isVisible) return;
+            _isVisible = true;
+            _pulseClock.Reset();
+            if (!SystemParameters.ClientAreaAnimation)
+            {
+                SetPillState(true);
+                return;
+            }
+            IslandPill.BeginAnimation(OpacityProperty, new DoubleAnimation(1, TimeSpan.FromMilliseconds(125))
+                { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+            Scale(PillScale, Pop);
+            // Only reveal from the bottom after a full dismissal. On a quick
+            // return the current animation value is the new starting point.
+            var reveal = new DoubleAnimation(1, TimeSpan.FromMilliseconds(390))
+                { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } };
+            if (IslandPill.Opacity < 0.01) reveal.From = 0.045;
+            Gauge.BeginAnimation(WaterGauge.RevealProperty, reveal);
+            PillTranslate.BeginAnimation(TranslateTransform.YProperty, Lift);
         }
 
         private void AnimatePulse()
         {
             EnsureTopmost();
-            var bounceOut = new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.45 };
-            var iconAnim = new DoubleAnimationUsingKeyFrames();
-            iconAnim.KeyFrames.Add(new EasingDoubleKeyFrame(1.16, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(90)), new CubicEase { EasingMode = EasingMode.EaseOut }));
-            iconAnim.KeyFrames.Add(new EasingDoubleKeyFrame(1.0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(220)), bounceOut));
-
-            IconScale.BeginAnimation(ScaleTransform.ScaleXProperty, iconAnim);
-            IconScale.BeginAnimation(ScaleTransform.ScaleYProperty, iconAnim);
-
-            var textAnim = new DoubleAnimationUsingKeyFrames();
-            textAnim.KeyFrames.Add(new EasingDoubleKeyFrame(1.10, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(80))));
-            textAnim.KeyFrames.Add(new EasingDoubleKeyFrame(1.0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(180))));
-            TextScale.BeginAnimation(ScaleTransform.ScaleXProperty, textAnim);
-            TextScale.BeginAnimation(ScaleTransform.ScaleYProperty, textAnim);
+            if (!SystemParameters.ClientAreaAnimation) return;
+            // One pulse per burst. The number and fill still track every event.
+            bool burst = _pulseClock.IsRunning && _pulseClock.ElapsedMilliseconds < 135;
+            _pulseClock.Restart();
+            if (burst) return;
+            Scale(IconScale, IconPulse);
+            Scale(TextScale, TextPulse);
         }
 
         private void AnimateHide()
         {
             _isVisible = false;
             if (_osdSuppressTimer != null) _osdSuppressTimer.Stop();
+            if (!SystemParameters.ClientAreaAnimation)
+            {
+                SetPillState(false);
+                return;
+            }
+            var ease = new SineEase { EasingMode = EasingMode.EaseInOut };
+            var duration = TimeSpan.FromMilliseconds(245);
+            IslandPill.BeginAnimation(OpacityProperty, new DoubleAnimation(0, duration) { EasingFunction = ease });
+            Gauge.BeginAnimation(WaterGauge.RevealProperty, new DoubleAnimation(0.045, duration) { EasingFunction = ease });
+            Scale(PillScale, new DoubleAnimation(0.62, duration) { EasingFunction = ease });
+            PillTranslate.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(29, duration) { EasingFunction = ease });
+        }
 
-            var cubicIn = new CubicEase { EasingMode = EasingMode.EaseIn };
-
-            IslandPill.BeginAnimation(OpacityProperty, new DoubleAnimation(0.0, TimeSpan.FromMilliseconds(220)) { EasingFunction = cubicIn });
-            PillScale.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(0.9, TimeSpan.FromMilliseconds(230)) { EasingFunction = cubicIn });
-            PillScale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(0.9, TimeSpan.FromMilliseconds(230)) { EasingFunction = cubicIn });
-            PillTranslate.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(-10, TimeSpan.FromMilliseconds(220)) { EasingFunction = cubicIn });
+        private void SetPillState(bool visible)
+        {
+            IslandPill.BeginAnimation(OpacityProperty, null);
+            PillTranslate.BeginAnimation(TranslateTransform.YProperty, null);
+            Gauge.BeginAnimation(WaterGauge.RevealProperty, null);
+            Scale(PillScale, null);
+            Scale(IconScale, null);
+            Scale(TextScale, null);
+            IslandPill.Opacity = visible ? 1 : 0;
+            PillScale.ScaleX = PillScale.ScaleY = 1;
+            PillTranslate.Y = 0;
         }
 
         private void ShowCurrentVolume()

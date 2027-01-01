@@ -20,9 +20,9 @@ Projetado para ficar residente do boot ao desligamento, sem janela, sem roubar f
 
 ## Principais Recursos
 
-- **Treze elementos animados** — Água, Vento, Fogo, Trovão, Terra, Luz, Dark, Aurora, Sakura, Cosmos, Dunas, Bosque e Farol. Cada cena é desenhada em vetor (WPF `DrawingContext`), sem imagens nem vídeos embutidos, e acompanha o nível do volume em tempo real.
+- **Treze elementos animados** — Água, Vento, Fogo, Trovão, Terra, Luz, Dark, Aurora, Sakura, Cosmos, Dunas, Bosque e Farol. Cada elemento tem um símbolo vetorial próprio no menu. Cada cena é desenhada em vetor (WPF `DrawingContext`), sem imagens nem vídeos embutidos, e acompanha o nível do volume em tempo real.
 - **Modo Automático pela cor da tela:** a cada aparição, uma amostra de `16 × 10` pixels do monitor principal escolhe o elemento (azul → Água, muito escuro → Dark, muito claro → Luz, vermelho/laranja → Fogo, e assim por diante). A amostra é lida na hora, não é gravada em disco nem transmitida.
-- **Animação com inércia:** o preenchimento sobe com `ease-out` em `0,24 s`, a energia das ondas, chamas e relâmpagos decai em `1,85 s` e tudo para sozinho, sem manter loop em segundo plano.
+- **Animação com inércia:** a barra acompanha os quadros do WPF e conserva o movimento entre ajustes consecutivos. Ao aparecer, a pílula se expande e a cena sobe da base em 390 ms. O número já indica o volume real durante a abertura. Os toques seguintes atualizam o preenchimento sem reiniciar a entrada. O nível se estabiliza em até `0,24 s` e a cena continua em movimento até a saída, parando em `1,85 s`. Segurar a tecla produz um único pulso no número e no ícone. O indicador respeita a opção de reduzir animações do Windows.
 - **Dark com eclipse:** céu quase preto, eclipse assimétrico dourado, nuvens de tempestade e feixes de luz descendo sobre uma torre.
 - **Zero latência:** o volume vem do callback `IAudioEndpointVolumeCallback` do Windows Core Audio, sem polling, e troca de dispositivo de saída é acompanhada em tempo real.
 - **Discreto por design:** janela transparente com *click-through* (`WS_EX_TRANSPARENT`) e sem foco (`WS_EX_NOACTIVATE`). Sobe para o topo (`HWND_TOPMOST`) a cada aparição, então aparece por cima de jogos em janela sem bordas.
@@ -102,7 +102,7 @@ Para reproduzir a medição, deixe o app aberto e consulte `Get-Process VolumeIs
 - `LandscapeEffects.cs` — Dunas, Bosque e Farol
 - `ScreenTheme.cs` — amostra de `16 × 10` pixels da tela e escolha automática do elemento
 - `WindowsOsdHider.cs` — oculta o indicador de volume padrão do Windows 10 com `SetWinEventHook`
-- `VolumeIsland.ico` / `VolumeIsland.png` — ícone do aplicativo e da bandeja (multi-resolução, `16` a `256 px`)
+- `VolumeIsland.ico` / `VolumeIsland.png` — ícone com 12 tamanhos de 16 a 256 px, versão simplificada para a bandeja e PNG de 1024 × 1024 px
 - `docs/` — imagens e animação usadas neste README
 - `build.ps1` — compila o projeto com o MSBuild do .NET Framework
 

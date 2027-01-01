@@ -70,7 +70,7 @@ namespace VolumeIsland
             public Color ColorA;
             public Color ColorB;
             public Border Tile;
-            public Ellipse Orb;
+            public Path Orb;
             public Ellipse ActiveDot;
         }
 
@@ -159,20 +159,81 @@ namespace VolumeIsland
             AddThemeTile(Element.Lighthouse, "Farol", 0xDCEBFF, 0x4C6B8A);
         }
 
+        // Vector silhouettes with optical padding for the 16-DIP menu slots.
+        // Use solid shapes and negative space so the smallest details survive at 100% DPI.
+        private static Geometry ThemeSymbol(Element mode)
+        {
+            string shape;
+            switch (mode)
+            {
+                case Element.Water:
+                    shape = "M12,1 C10,5 4,10 4,15 A8,8 0 0 0 20,15 C20,10 14,5 12,1 Z M7,13 Q6,20 13,20 Q9,18 7,13 Z";
+                    break;
+                case Element.Wind:
+                    shape = "M1,8 H12 C16,8 15,3 12,5 L10,3 C17,-2 22,11 12,11 H1 Z " +
+                            "M0,13 H19 Q22,13 21,9 L24,8 Q26,16 19,16 H0 Z M4,18 H12 Q18,18 16,23 L13,22 Q14,20 11,20 H4 Z";
+                    break;
+                case Element.Fire:
+                    shape = "M10,1 C16,4 18,8 17,12 Q20,10 20,8 C27,23 10,28 8,22 C1,19 2,12 6,8 Q6,12 9,13 Q13,9 10,1 Z " +
+                            "M12,21 Q7,19 13,12 Q19,19 12,21 Z";
+                    break;
+                case Element.Lightning:
+                    shape = "M11,1 H21 L14,10 H21 L6,24 L10,14 H3 Z";
+                    break;
+                case Element.Earth:
+                    shape = "M11,19 V14 Q1,14 1,5 Q11,4 12,12 Q12,1 24,1 Q24,12 14,13 V19 Q20,19 22,23 H2 Q5,19 11,19 Z";
+                    break;
+                case Element.Light:
+                    shape = "M6,12 A6,6 0 1 0 18,12 A6,6 0 1 0 6,12 Z M10,0 H14 L12,5 Z M10,24 H14 L12,19 Z " +
+                            "M0,10 V14 L5,12 Z M24,10 V14 L19,12 Z M2,5 L5,2 L7,7 Z M22,5 L19,2 L17,7 Z M2,19 L5,22 L7,17 Z M22,19 L19,22 L17,17 Z";
+                    break;
+                case Element.Dark:
+                    shape = "M11,1 A11,11 0 1 0 23,15 A10,10 0 0 1 11,1 Z M18,1 L19.4,5 L23,6.5 L19.4,8 L18,12 L16.6,8 L13,6.5 L16.6,5 Z";
+                    break;
+                case Element.Aurora:
+                    shape = "M0,6 Q6,1 12,5 T24,4 V10 Q18,15 12,10 T0,12 Z M0,15 Q6,10 12,14 T24,13 V19 Q18,24 12,19 T0,21 Z";
+                    break;
+                case Element.Sakura:
+                    shape = "M9,8 Q6,0 12,0 Q18,0 15,8 Q23,2 24,10 Q24,14 17,14 Q24,20 17,23 Q13,24 12,17 " +
+                            "Q11,24 7,23 Q0,20 7,14 Q0,14 0,10 Q1,2 9,8 Z M10,12 A2,2 0 1 0 14,12 A2,2 0 1 0 10,12 Z";
+                    break;
+                case Element.Cosmos:
+                    shape = "M4,13 A8,8 0 0 1 18,6 Z M6,18 A8,8 0 0 0 20,11 Z M0,16 L23,5 L24,8 L1,19 Z";
+                    break;
+                case Element.Dunes:
+                    shape = "M14,5 A4,4 0 1 0 22,5 A4,4 0 1 0 14,5 Z M0,18 L9,6 L15,14 Q10,19 0,18 Z M0,21 Q10,21 17,14 Q21,11 24,12 V23 H0 Z";
+                    break;
+                case Element.Grove:
+                    shape = "M12,0 L20,10 H17 L23,17 H19 L24,21 H14 V24 H10 V21 H0 L5,17 H1 L7,10 H4 Z";
+                    break;
+                case Element.Lighthouse:
+                    shape = "M7,6 L12,1 L17,6 Z M9,8 H15 V12 H9 Z M0,6 L6,9 V11 L0,14 Z M24,6 L18,9 V11 L24,14 Z M8,14 H16 L19,24 H5 Z";
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException("mode");
+            }
+            Geometry icon = Geometry.Parse(shape);
+            icon.Freeze();
+            return icon;
+        }
+
+
         private void AddThemeTile(Element mode, string label, int c1, int c2)
         {
             Color colA = Hex(c1);
             Color colB = Hex(c2);
 
-            var orb = new Ellipse
+            var orb = new Path
             {
-                Width = 11,
-                Height = 11,
+                Data = ThemeSymbol(mode),
+                Stretch = Stretch.Uniform,
+                Width = 16,
+                Height = 16,
                 Margin = new Thickness(0, 0, 7, 0),
                 VerticalAlignment = VerticalAlignment.Center,
                 RenderTransformOrigin = new Point(0.5, 0.5),
                 RenderTransform = new ScaleTransform(1, 1),
-                Fill = new LinearGradientBrush(colA, colB, new Point(0, 0), new Point(1, 1))
+                Fill = new LinearGradientBrush(colA, mode == Element.Dark ? Hex(0xD77A35) : colB, new Point(0.3, 0), new Point(0.7, 1))
             };
 
             var text = new TextBlock
@@ -534,7 +595,7 @@ namespace VolumeIsland
             var entry = border.Tag as ThemeEntry;
             if (entry != null)
             {
-                PulseScale(entry.Orb, 1.0, 1.28, 160);
+                PulseScale(entry.Orb, 1.0, 1.14, 160);
                 if (entry.Mode != _selectedTheme)
                     AnimateBorderColors(border, Color.FromArgb(32, entry.ColorA.R, entry.ColorA.G, entry.ColorA.B), Color.FromArgb(64, entry.ColorA.R, entry.ColorA.G, entry.ColorA.B), 120);
             }
@@ -553,7 +614,7 @@ namespace VolumeIsland
             var entry = border.Tag as ThemeEntry;
             if (entry != null)
             {
-                PulseScale(entry.Orb, 1.28, 1.0, 140);
+                PulseScale(entry.Orb, 1.14, 1.0, 140);
                 if (entry.Mode != _selectedTheme)
                     AnimateBorderColors(border, Color.FromArgb(14, 255, 255, 255), Color.FromArgb(0, 255, 255, 255), 140);
             }
